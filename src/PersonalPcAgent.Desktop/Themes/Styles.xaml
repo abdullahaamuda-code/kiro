@@ -1,0 +1,148 @@
+<!--
+  Styles.xaml — shared styles. Every color is a DynamicResource, so swapping Dark/Light
+  re-skins live. Merged by Dark.xaml and Light.xaml (you never merge this directly).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Tokens.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- ═════════════ Text ═════════════ -->
+  <Style x:Key="Text.Base" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Font.UI}"/>
+    <Setter Property="FontSize" Value="{StaticResource Font.Size.Body}"/>
+    <Setter Property="LineHeight" Value="{StaticResource Line.Body}"/>
+    <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+
+  <Style x:Key="Text.Caption" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Small}"/>
+    <Setter Property="FontSize" Value="{StaticResource Font.Size.Caption}"/>
+    <Setter Property="LineHeight" Value="{StaticResource Line.Caption}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}"/>
+  </Style>
+
+  <Style x:Key="Text.Small" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Small}"/>
+    <Setter Property="FontSize" Value="{StaticResource Font.Size.Small}"/>
+    <Setter Property="LineHeight" Value="{StaticResource Line.Small}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}"/>
+  </Style>
+
+  <Style x:Key="Text.BodySm" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+    <Setter Property="FontSize" Value="{StaticResource Font.Size.BodySm}"/>
+    <Setter Property="LineHeight" Value="{StaticResource Line.BodySm}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}"/>
+  </Style>
+
+  <Style x:Key="Text.Body" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}"/>
+
+  <Style x:Key="Text.Title" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+    <Setter Property="FontSize" Value="{StaticResource Font.Size.Title}"/>
+    <Setter Property="LineHeight" Value="{StaticResource Line.Title}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <Style x:Key="Text.Input" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+    <Setter Property="FontSize" Value="{StaticResource Font.Size.Input}"/>
+    <Setter Property="LineHeight" Value="{StaticResource Line.Input}"/>
+  </Style>
+
+  <Style x:Key="Text.Heading" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Display}"/>
+    <Setter Property="FontSize" Value="{StaticResource Font.Size.Heading}"/>
+    <Setter Property="LineHeight" Value="{StaticResource Line.Heading}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <Style x:Key="Text.Display" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Display}"/>
+    <Setter Property="FontSize" Value="{StaticResource Font.Size.Display}"/>
+    <Setter Property="LineHeight" Value="{StaticResource Line.Display}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <Style x:Key="Text.Mono" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}"/>
+    <Setter Property="FontSize" Value="{StaticResource Font.Size.Small}"/>
+    <Setter Property="LineHeight" Value="{StaticResource Line.Small}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}"/>
+  </Style>
+
+  <!-- ═════════════ Glass surfaces (rim-light recipe) ═════════════
+       Use as: <ContentControl Style="{StaticResource Glass.Panel}"> …content… </ContentControl>
+       Layers, bottom → top:  fill  ·  top sheen  ·  1px gradient rim  ·  top-edge specular  ·  content
+       The fill is deliberately LOW alpha neutral smoke: the real tint/blur comes from the
+       DWM backdrop (Mica Alt / Acrylic), so it follows whatever wallpaper you have.
+       Radius travels in Tag so one template serves panel / card / capsule. -->
+  <ControlTemplate x:Key="GlassTemplate" TargetType="ContentControl">
+    <Grid SnapsToDevicePixels="True">
+      <Border CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+              Background="{TemplateBinding Background}"/>
+      <Border CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+              Background="{DynamicResource Brush.Sheen}" IsHitTestVisible="False"/>
+      <Border CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+              BorderThickness="1" BorderBrush="{DynamicResource Brush.Rim}" IsHitTestVisible="False"/>
+      <Border Height="1" Margin="14,1,14,0" VerticalAlignment="Top"
+              Background="{DynamicResource Brush.Specular}" IsHitTestVisible="False"/>
+      <ContentPresenter Margin="{TemplateBinding Padding}"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+    </Grid>
+  </ControlTemplate>
+
+  <!-- Quick Panel bar + compact chat surface (radius 16, Acrylic-backed window) -->
+  <Style x:Key="Glass.Panel" TargetType="ContentControl">
+    <Setter Property="Tag" Value="{StaticResource Radius.Panel}"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Glass}"/>
+    <Setter Property="Padding" Value="{StaticResource Pad.Panel}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template" Value="{StaticResource GlassTemplate}"/>
+  </Style>
+
+  <!-- Cards inside Command Center / message bubbles (radius 12, slightly denser) -->
+  <Style x:Key="Glass.Card" TargetType="ContentControl" BasedOn="{StaticResource Glass.Panel}">
+    <Setter Property="Tag" Value="{StaticResource Radius.Card}"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}"/>
+    <Setter Property="Padding" Value="{StaticResource Pad.Card}"/>
+  </Style>
+
+  <!-- Call capsule / chips (fully round). Give it Height="40". -->
+  <Style x:Key="Glass.Capsule" TargetType="ContentControl" BasedOn="{StaticResource Glass.Panel}">
+    <Setter Property="Tag" Value="{StaticResource Radius.Pill}"/>
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+
+  <!-- ═════════════ Status pill (under the latest message) ═════════════
+       <Border Style="{StaticResource Pill.Status}"><TextBlock Style="{StaticResource Text.Pill}" Text="Searching…"/></Border> -->
+  <Style x:Key="Pill.Status" TargetType="Border">
+    <Setter Property="Height" Value="22"/>
+    <Setter Property="Padding" Value="{StaticResource Pad.Pill}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Line}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+  </Style>
+
+  <Style x:Key="Text.Pill" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="TextWrapping" Value="NoWrap"/>
+  </Style>
+
+  <!-- Hairline divider -->
+  <Style x:Key="Divider" TargetType="Border">
+    <Setter Property="Height" Value="1"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Border.Subtle}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+</ResourceDictionary>

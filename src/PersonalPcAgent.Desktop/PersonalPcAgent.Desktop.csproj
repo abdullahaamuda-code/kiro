@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\kiro.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\kiro.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PersonalPcAgent.Core\PersonalPcAgent.Core.csproj" />
+    <ProjectReference Include="..\PersonalPcAgent.Runtime\PersonalPcAgent.Runtime.csproj" />
+    <ProjectReference Include="..\PersonalPcAgent.Memory\PersonalPcAgent.Memory.csproj" />
+    <ProjectReference Include="..\PersonalPcAgent.Security\PersonalPcAgent.Security.csproj" />
+    <ProjectReference Include="..\PersonalPcAgent.Execution\PersonalPcAgent.Execution.csproj" />
+    <ProjectReference Include="..\PersonalPcAgent.Providers\PersonalPcAgent.Providers.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\prompts\kiro-system.md" Link="prompts\kiro-system.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="0.37.0" />
+  </ItemGroup>
+</Project>

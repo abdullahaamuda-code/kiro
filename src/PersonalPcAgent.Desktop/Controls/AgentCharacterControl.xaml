@@ -1,0 +1,318 @@
+<UserControl x:Class="PersonalPcAgent.Desktop.Controls.AgentCharacterControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="108" Height="108" Background="Transparent">
+            <!-- Ground Soft Shadow -->
+            <Ellipse x:Name="GroundShadow"
+                     Width="48" Height="10"
+                     VerticalAlignment="Bottom"
+                     HorizontalAlignment="Center"
+                     Margin="0,0,0,7"
+                     Fill="#4C000000"
+                     RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="ShadowScale" ScaleX="1" ScaleY="1" />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <!-- Sonar Ripple Rings (Listening) -->
+            <Ellipse x:Name="RippleRing1"
+                     Width="82" Height="82"
+                     Stroke="#58B3A8"
+                     StrokeThickness="1.8"
+                     Opacity="0"
+                     RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="Ripple1Scale" ScaleX="1" ScaleY="1" />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <Ellipse x:Name="RippleRing2"
+                     Width="82" Height="82"
+                     Stroke="#58B3A8"
+                     StrokeThickness="1.4"
+                     Opacity="0"
+                     RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="Ripple2Scale" ScaleX="1" ScaleY="1" />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <!-- Left/Right Acoustic Wave Arcs (Only visible during Listening) -->
+            <Path x:Name="ListenWaveLeft"
+                  Stroke="#66BEB4" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                  Data="M 12,38 Q 4,54 12,70" Opacity="0" />
+            <Path x:Name="ListenWaveRight"
+                  Stroke="#66BEB4" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                  Data="M 96,38 Q 104,54 96,70" Opacity="0" />
+
+            <!-- Viewfinder Brackets (Strictly ONLY visible during CapturingScreen) -->
+            <Grid x:Name="ViewfinderPanel" Width="92" Height="92" Opacity="0" IsHitTestVisible="False">
+                <Path Width="14" Height="14" Stroke="#66BEB4" StrokeThickness="2.4" HorizontalAlignment="Left" VerticalAlignment="Top" Data="M 0,12 L 0,0 L 12,0" />
+                <Path Width="14" Height="14" Stroke="#66BEB4" StrokeThickness="2.4" HorizontalAlignment="Right" VerticalAlignment="Top" Data="M 2,0 L 14,0 L 14,12" />
+                <Path Width="14" Height="14" Stroke="#66BEB4" StrokeThickness="2.4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Data="M 0,2 L 0,14 L 12,14" />
+                <Path Width="14" Height="14" Stroke="#66BEB4" StrokeThickness="2.4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Data="M 2,14 L 14,14 L 14,2" />
+            </Grid>
+
+            <!-- Ambient Aura / Thinking / Approval Halo -->
+            <Ellipse x:Name="OuterHalo"
+                     Width="86" Height="86"
+                     Stroke="#4FA39A"
+                     StrokeThickness="2"
+                     Opacity="0"
+                     RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="HaloScale" ScaleX="1" ScaleY="1" />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <!-- Segmented Progress / Radar Arc (Searching & Working) -->
+            <Path x:Name="WorkArc"
+                  Width="88" Height="88"
+                  Stroke="#58B3A8"
+                  StrokeThickness="2.8"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Data="M 44,4 A 40,40 0 0 1 82,34 M 44,84 A 40,40 0 0 1 6,54"
+                  Opacity="0"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform x:Name="WorkArcRotate" Angle="0" />
+                </Path.RenderTransform>
+            </Path>
+
+            <!-- ========================================== -->
+            <!-- KIRO BOT COMPANION                         -->
+            <!-- ========================================== -->
+            <Grid x:Name="BotStyleRoot"
+                  Width="74" Height="70"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="PodScale" ScaleX="1" ScaleY="1" />
+                        <RotateTransform x:Name="PodTilt" Angle="0" />
+                        <TranslateTransform x:Name="PodOffset" X="0" Y="0" />
+                    </TransformGroup>
+                </Grid.RenderTransform>
+
+                <!-- Left & Right Ear Pods -->
+                <Border Width="8" Height="22" CornerRadius="4" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-2,2,0,0"
+                        Background="{DynamicResource BotShellBottomBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1">
+                    <Border x:Name="LeftEarGlow" Width="3" Height="11" CornerRadius="1.5" Background="#4FA39A" Opacity="0.6" />
+                </Border>
+                <Border Width="8" Height="22" CornerRadius="4" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,2,-2,0"
+                        Background="{DynamicResource BotShellBottomBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1">
+                    <Border x:Name="RightEarGlow" Width="3" Height="11" CornerRadius="1.5" Background="#4FA39A" Opacity="0.6" />
+                </Border>
+
+                <!-- Top Crest Antenna Pip -->
+                <Border x:Name="CrestPip" Width="18" Height="5" CornerRadius="2.5" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,-1,0,0"
+                        Background="{DynamicResource BotShellTopBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" />
+
+                <!-- Main Squircle Body -->
+                <Border x:Name="HeadShell" Margin="3" CornerRadius="20" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1.3">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#2F394A" Offset="0" />
+                            <GradientStop Color="#1B212B" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Effect>
+                        <DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="2" Opacity="0.42" />
+                    </Border.Effect>
+
+                    <!-- Obsidian Glass Visor -->
+                    <Border x:Name="Visor" Margin="6,9,6,8" CornerRadius="13" Background="{DynamicResource VisorSurfaceBrush}" BorderBrush="#2E3848" BorderThickness="1.2" ClipToBounds="True">
+                        <Grid>
+                            <!-- Diagonal Glass Reflection Sheen -->
+                            <Border Width="54" Height="24" CornerRadius="12" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="-10,-12,0,0" IsHitTestVisible="False">
+                                <Border.RenderTransform><RotateTransform Angle="-16" /></Border.RenderTransform>
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#1AFFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+
+                            <!-- Reading Page Simulated Lines inside Visor (Only visible in ReadingPage) -->
+                            <StackPanel x:Name="ReadingLinesPanel" VerticalAlignment="Center" Margin="8,6,8,0" Visibility="Collapsed" IsHitTestVisible="False">
+                                <Border Height="2" Width="34" CornerRadius="1" Background="#364FA39A" HorizontalAlignment="Left" Margin="0,0,0,4" />
+                                <Border Height="2" Width="28" CornerRadius="1" Background="#4866BEB4" HorizontalAlignment="Left" Margin="0,0,0,4" />
+                                <Border Height="2" Width="38" CornerRadius="1" Background="#304FA39A" HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <!-- Page/Search Scan Beam (Only visible during ReadingPage / Searching) -->
+                            <Border x:Name="ScanBeam" Height="2.5" Margin="3,0" CornerRadius="1.25" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#0066BEB4" Offset="0" />
+                                        <GradientStop Color="#E066BEB4" Offset="0.5" />
+                                        <GradientStop Color="#0066BEB4" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.RenderTransform><TranslateTransform x:Name="ScanBeamY" Y="2" /></Border.RenderTransform>
+                            </Border>
+
+                            <!-- 1. Normal / Expressive Eyes -->
+                            <StackPanel x:Name="NormalEyesPanel"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Margin="0,-3,0,0"
+                                        RenderTransformOrigin="0.5,0.5">
+                                <StackPanel.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform x:Name="EyeBlinkScale" ScaleX="1" ScaleY="1" />
+                                        <TranslateTransform x:Name="EyeGazeOffset" X="0" Y="0" />
+                                    </TransformGroup>
+                                </StackPanel.RenderTransform>
+
+                                <Grid x:Name="LeftEyeWrap" Margin="0,0,9,0">
+                                    <Border x:Name="LeftEye" Width="9.5" Height="10" CornerRadius="4.75" Background="#58B3A8" VerticalAlignment="Center" />
+                                    <Ellipse x:Name="LeftGlint" Width="2.8" Height="2.8" Fill="#D8FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0" />
+                                </Grid>
+
+                                <Grid x:Name="RightEyeWrap">
+                                    <Border x:Name="RightEye" Width="9.5" Height="10" CornerRadius="4.75" Background="#58B3A8" VerticalAlignment="Center" />
+                                    <Ellipse x:Name="RightGlint" Width="2.8" Height="2.8" Fill="#D8FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0" />
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- 2. Focused Determined Brows Overlay (Working & Searching) -->
+                            <Grid x:Name="FocusedBrowsPanel" VerticalAlignment="Top" Margin="11,8,11,0" Visibility="Collapsed" IsHitTestVisible="False">
+                                <Border Width="11" Height="2.4" CornerRadius="1.2" Background="#151920" HorizontalAlignment="Left">
+                                    <Border.RenderTransform><RotateTransform Angle="12" /></Border.RenderTransform>
+                                </Border>
+                                <Border Width="11" Height="2.4" CornerRadius="1.2" Background="#151920" HorizontalAlignment="Right">
+                                    <Border.RenderTransform><RotateTransform Angle="-12" /></Border.RenderTransform>
+                                </Border>
+                            </Grid>
+
+                            <!-- 3. Verified Crisp Checkmark Visor Icon (Verifying) -->
+                            <Path x:Name="VerifiedCheckPath"
+                                  Width="20" Height="15"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Stroke="#66BEB4"
+                                  StrokeThickness="2.8"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Data="M 2,8 L 7.5,13.5 L 18,2.5"
+                                  Visibility="Collapsed" />
+
+                            <!-- 4. Camera Shutter Iris Ring (CapturingScreen) -->
+                            <Grid x:Name="CameraLensPanel" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                                <Ellipse Stroke="#66BEB4" StrokeThickness="2" />
+                                <Ellipse Width="9" Height="9" Fill="#66BEB4" />
+                            </Grid>
+
+                            <!-- 5. Error Worried Eyes + Curved Frown -->
+                            <StackPanel x:Name="ErrorEyesPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Margin="0,1,0,0">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Text="×" FontSize="15" FontWeight="Bold" Foreground="#D46A6A" Margin="0,0,10,0" />
+                                    <TextBlock Text="×" FontSize="15" FontWeight="Bold" Foreground="#D46A6A" />
+                                </StackPanel>
+                                <Path Width="14" Height="5" Stroke="#D46A6A" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Data="M 1,4 Q 7,0 13,4" HorizontalAlignment="Center" Margin="0,-1,0,0" />
+                            </StackPanel>
+
+                            <!-- 6. Idle Calm Gentle Smile -->
+                            <Path x:Name="IdleMouthLine"
+                                  Data="M 0,1 Q 5,5 10,1"
+                                  Stroke="#66BEB4"
+                                  StrokeThickness="1.7"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Width="10" Height="6"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Bottom"
+                                  Margin="0,0,0,4"
+                                  Opacity="0.75"
+                                  Visibility="Collapsed" />
+
+                            <!-- 7. Thinking Animated Ellipsis Pips (• • •) -->
+                            <StackPanel x:Name="ThinkDotsPanel"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,0,4.5"
+                                        Visibility="Collapsed">
+                                <Ellipse x:Name="ThinkDot1" Width="4" Height="4" Fill="#66BEB4" Margin="2,0" Opacity="0.35" />
+                                <Ellipse x:Name="ThinkDot2" Width="4" Height="4" Fill="#66BEB4" Margin="2,0" Opacity="0.35" />
+                                <Ellipse x:Name="ThinkDot3" Width="4" Height="4" Fill="#66BEB4" Margin="2,0" Opacity="0.35" />
+                            </StackPanel>
+
+                            <!-- 8. Listening Voice-Reactive Dots (scales with live Mic PCM) -->
+                            <StackPanel x:Name="ListenMeterPanel"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,0,4"
+                                        Visibility="Collapsed">
+                                <Ellipse x:Name="ListenDot1" Width="3.8" Height="3.8" Fill="#66BEB4" Margin="2.2,0" Opacity="0.45" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><ScaleTransform x:Name="ListenDot1Scale" ScaleX="1" ScaleY="1" /></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Ellipse x:Name="ListenDot2" Width="3.8" Height="3.8" Fill="#66BEB4" Margin="2.2,0" Opacity="0.55" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><ScaleTransform x:Name="ListenDot2Scale" ScaleX="1" ScaleY="1" /></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Ellipse x:Name="ListenDot3" Width="3.8" Height="3.8" Fill="#66BEB4" Margin="2.2,0" Opacity="0.45" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><ScaleTransform x:Name="ListenDot3Scale" ScaleX="1" ScaleY="1" /></Ellipse.RenderTransform>
+                                </Ellipse>
+                            </StackPanel>
+
+                            <!-- 9. Organic Voice Cadence Bars (STRICTLY ONLY visible during Speaking; GPU ScaleY) -->
+                            <StackPanel x:Name="SpeakBarsPanel"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,0,3.5"
+                                        Visibility="Collapsed">
+                                <Border x:Name="SpeakBar1" Width="2.8" Height="11" CornerRadius="1.4" Background="#66BEB4" Margin="1.2,0" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform><ScaleTransform x:Name="SpeakBar1Scale" ScaleY="0.25" /></Border.RenderTransform>
+                                </Border>
+                                <Border x:Name="SpeakBar2" Width="2.8" Height="11" CornerRadius="1.4" Background="#66BEB4" Margin="1.2,0" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform><ScaleTransform x:Name="SpeakBar2Scale" ScaleY="0.45" /></Border.RenderTransform>
+                                </Border>
+                                <Border x:Name="SpeakBar3" Width="2.8" Height="11" CornerRadius="1.4" Background="#66BEB4" Margin="1.2,0" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform><ScaleTransform x:Name="SpeakBar3Scale" ScaleY="0.65" /></Border.RenderTransform>
+                                </Border>
+                                <Border x:Name="SpeakBar4" Width="2.8" Height="11" CornerRadius="1.4" Background="#66BEB4" Margin="1.2,0" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform><ScaleTransform x:Name="SpeakBar4Scale" ScaleY="0.45" /></Border.RenderTransform>
+                                </Border>
+                                <Border x:Name="SpeakBar5" Width="2.8" Height="11" CornerRadius="1.4" Background="#66BEB4" Margin="1.2,0" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform><ScaleTransform x:Name="SpeakBar5Scale" ScaleY="0.25" /></Border.RenderTransform>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Border>
+            </Grid>
+
+            <!-- Top-Right Status Badge (Approval '?' or Error '!') -->
+            <Border x:Name="StatusBadge"
+                    Width="21" Height="21"
+                    CornerRadius="10.5"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,12,10,0"
+                    Background="#D99B4E"
+                    BorderBrush="#151920"
+                    BorderThickness="2"
+                    Visibility="Collapsed">
+                <TextBlock x:Name="StatusBadgeText"
+                           Text="?"
+                           FontSize="11.5"
+                           FontWeight="Bold"
+                           Foreground="#11151B"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Border>
+        </Grid>
+    </Viewbox>
+</UserControl>

@@ -1,0 +1,33 @@
+# Local secrets, databases, logs, and backups
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+private-data/
+vault/
+*.db
+*.db-wal
+*.db-shm
+*.bak
+*.key
+logs/
+cache/
+backups/
+captures/
+tmp/
+*.tmp
+
+# Build & IDE outputs
+bin/
+obj/
+out/
+publish/
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+TestResults/
+*.trx
+*.coverage

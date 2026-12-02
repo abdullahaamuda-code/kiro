@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PersonalPcAgent.Core\PersonalPcAgent.Core.csproj" />
+    <ProjectReference Include="..\..\src\PersonalPcAgent.Security\PersonalPcAgent.Security.csproj" />
+    <ProjectReference Include="..\..\src\PersonalPcAgent.Memory\PersonalPcAgent.Memory.csproj" />
+    <ProjectReference Include="..\..\src\PersonalPcAgent.Execution\PersonalPcAgent.Execution.csproj" />
+    <ProjectReference Include="..\..\src\PersonalPcAgent.Runtime\PersonalPcAgent.Runtime.csproj" />
+    <ProjectReference Include="..\..\src\PersonalPcAgent.Providers\PersonalPcAgent.Providers.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

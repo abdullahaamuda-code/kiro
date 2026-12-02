@@ -1,0 +1,23 @@
+<UserControl x:Class="PersonalPcAgent.Desktop.Controls.ChatBubbleControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent"
+             Margin="0,0,0,10">
+    <Grid Background="Transparent">
+        <Border x:Name="BubbleBorder"
+                CornerRadius="12"
+                Padding="13,10"
+                BorderThickness="1">
+            <StackPanel Background="Transparent">
+                <StackPanel x:Name="ContentHost" Background="Transparent" />
+                <TextBlock x:Name="StatusMetaText"
+                           FontFamily="{StaticResource AppFontFamily}"
+                           FontSize="10.5"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           Margin="0,4,0,0"
+                           HorizontalAlignment="Right"
+                           Visibility="Collapsed" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

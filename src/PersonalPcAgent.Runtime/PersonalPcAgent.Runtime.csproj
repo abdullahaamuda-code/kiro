@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PersonalPcAgent.Core\PersonalPcAgent.Core.csproj" />
+    <ProjectReference Include="..\PersonalPcAgent.Security\PersonalPcAgent.Security.csproj" />
+    <ProjectReference Include="..\PersonalPcAgent.Memory\PersonalPcAgent.Memory.csproj" />
+    <ProjectReference Include="..\PersonalPcAgent.Execution\PersonalPcAgent.Execution.csproj" />
+    <ProjectReference Include="..\PersonalPcAgent.Providers\PersonalPcAgent.Providers.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,105 @@
+<!--
+  Tokens.xaml — theme-INDEPENDENT design tokens (merged automatically by Styles.xaml,
+  which Dark.xaml / Light.xaml merge in). Nothing here changes between dark and light.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    mc:Ignorable="po">
+
+  <!-- ───────────── Typography (all native to Windows 11) ───────────── -->
+  <FontFamily x:Key="Font.UI">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="Font.Small">Segoe UI Variable Small, Segoe UI</FontFamily>
+  <FontFamily x:Key="Font.Display">Segoe UI Variable Display, Segoe UI Semibold, Segoe UI</FontFamily>
+  <FontFamily x:Key="Font.Mono">Cascadia Mono, Consolas</FontFamily>
+
+  <sys:Double x:Key="Font.Size.Caption">11</sys:Double>
+  <sys:Double x:Key="Font.Size.Small">12</sys:Double>
+  <sys:Double x:Key="Font.Size.BodySm">13</sys:Double>
+  <sys:Double x:Key="Font.Size.Body">14</sys:Double>
+  <sys:Double x:Key="Font.Size.Title">16</sys:Double>
+  <sys:Double x:Key="Font.Size.Input">18</sys:Double>
+  <sys:Double x:Key="Font.Size.Heading">20</sys:Double>
+  <sys:Double x:Key="Font.Size.Display">28</sys:Double>
+
+  <sys:Double x:Key="Line.Caption">14</sys:Double>
+  <sys:Double x:Key="Line.Small">16</sys:Double>
+  <sys:Double x:Key="Line.BodySm">18</sys:Double>
+  <sys:Double x:Key="Line.Body">22</sys:Double>
+  <sys:Double x:Key="Line.Title">22</sys:Double>
+  <sys:Double x:Key="Line.Input">24</sys:Double>
+  <sys:Double x:Key="Line.Heading">28</sys:Double>
+  <sys:Double x:Key="Line.Display">36</sys:Double>
+
+  <!-- ───────────── Spacing (4pt grid) ───────────── -->
+  <sys:Double x:Key="Space.XS">4</sys:Double>
+  <sys:Double x:Key="Space.S">8</sys:Double>
+  <sys:Double x:Key="Space.M">12</sys:Double>
+  <sys:Double x:Key="Space.L">16</sys:Double>
+  <sys:Double x:Key="Space.XL">20</sys:Double>
+  <sys:Double x:Key="Space.XXL">24</sys:Double>
+  <sys:Double x:Key="Space.XXXL">32</sys:Double>
+
+  <Thickness x:Key="Pad.Control">12,8</Thickness>
+  <Thickness x:Key="Pad.Card">16</Thickness>
+  <Thickness x:Key="Pad.Panel">16,12</Thickness>
+  <Thickness x:Key="Pad.Pill">8,0</Thickness>
+
+  <!-- ───────────── Radii (inner = outer − padding) ───────────── -->
+  <CornerRadius x:Key="Radius.Control">8</CornerRadius>
+  <CornerRadius x:Key="Radius.Card">12</CornerRadius>
+  <CornerRadius x:Key="Radius.Window">12</CornerRadius>
+  <!-- Same value for the Quick Panel bar AND compact chat so the morph never changes shape -->
+  <CornerRadius x:Key="Radius.Panel">16</CornerRadius>
+  <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
+
+  <!-- ───────────── Motion vocabulary ───────────── -->
+  <Duration x:Key="Dur.Press">0:0:0.100</Duration>
+  <Duration x:Key="Dur.Fast">0:0:0.140</Duration>
+  <Duration x:Key="Dur.Base">0:0:0.160</Duration>
+  <Duration x:Key="Dur.Panel">0:0:0.220</Duration>
+  <Duration x:Key="Dur.Slow">0:0:0.350</Duration>
+
+  <!-- Use as KeySpline on SplineDoubleKeyFrame, or see Motion/Motion.cs (BezierEase) for code -->
+  <KeySpline x:Key="Ease.Settle">0.2,0,0,1</KeySpline>
+  <KeySpline x:Key="Ease.Exit">0.4,0,1,1</KeySpline>
+  <KeySpline x:Key="Ease.Breathe">0.37,0,0.63,1</KeySpline>
+  <KeySpline x:Key="Ease.Snap">0.4,0,0.2,1</KeySpline>
+
+  <!-- ───────────── Screen-glow presets (drawn over ANY screen content → not themed) ───────────── -->
+  <Color x:Key="Glow.MistTeal.Core">#66BEB4</Color>
+  <Color x:Key="Glow.MistTeal.Bloom">#4FA39A</Color>
+  <Color x:Key="Glow.Glacier.Core">#8CC7D9</Color>
+  <Color x:Key="Glow.Glacier.Bloom">#5E9FB8</Color>
+  <Color x:Key="Glow.Lantern.Core">#E0AE62</Color>
+  <Color x:Key="Glow.Lantern.Bloom">#B98443</Color>
+  <Color x:Key="Glow.SageFog.Core">#A9C3A4</Color>
+  <Color x:Key="Glow.SageFog.Bloom">#7E9C7C</Color>
+
+  <!-- Layer geometry: core line 2px @70% · inner bloom 14px 28%→0 · outer haze 40px 8%→0 -->
+  <sys:Double x:Key="Glow.Core.Thickness">2</sys:Double>
+  <sys:Double x:Key="Glow.Core.Opacity">0.70</sys:Double>
+  <sys:Double x:Key="Glow.Bloom.Width">14</sys:Double>
+  <sys:Double x:Key="Glow.Bloom.PeakOpacity">0.28</sys:Double>
+  <sys:Double x:Key="Glow.Haze.Width">40</sys:Double>
+  <sys:Double x:Key="Glow.Haze.PeakOpacity">0.08</sys:Double>
+
+  <!-- ───────────── Companion orb constants (the visor is dark in BOTH themes) ───────────── -->
+  <Color x:Key="Color.Orb.Eye">#8FD3CA</Color>
+  <Color x:Key="Color.Orb.Flash">#EAF3F1</Color>
+  <Color x:Key="Color.Orb.Tick">#8CC7D9</Color>
+  <SolidColorBrush x:Key="Brush.Orb.Tick" Color="{StaticResource Color.Orb.Tick}" po:Freeze="True"/>
+  <LinearGradientBrush x:Key="Brush.Orb.Visor" StartPoint="0,0" EndPoint="0,1" po:Freeze="True">
+    <GradientStop Color="#151B1F" Offset="0"/>
+    <GradientStop Color="#090D0F" Offset="1"/>
+  </LinearGradientBrush>
+
+  <!-- ───────────── Shadows (only for small layered surfaces: orb, capsule, flyouts).
+       Skip on DWM-backdrop windows — the system draws those shadows. ───────────── -->
+  <DropShadowEffect x:Key="Effect.Shadow.Ambient" BlurRadius="32" ShadowDepth="8" Direction="270"
+                    Opacity="0.45" Color="#000000" po:Freeze="True"/>
+  <DropShadowEffect x:Key="Effect.Shadow.Contact" BlurRadius="3" ShadowDepth="1" Direction="270"
+                    Opacity="0.5" Color="#000000" po:Freeze="True"/>
+</ResourceDictionary>

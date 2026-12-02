@@ -1,0 +1,553 @@
+<Window x:Class="PersonalPcAgent.Desktop.Views.QuickPanelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:PersonalPcAgent.Desktop.Controls"
+        Title="Kiro"
+        Icon="pack://application:,,,/Assets/kiro.ico"
+        Width="460"
+        Height="124"
+        MinWidth="350"
+        MaxWidth="880"
+        MinHeight="110"
+        MaxHeight="780"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        TextOptions.TextRenderingMode="Grayscale"
+        KeyDown="Window_KeyDown"
+        Loaded="Window_Loaded">
+    <Grid Background="Transparent">
+        <Border x:Name="PanelCard"
+                Margin="10"
+                Background="{DynamicResource WindowBackdropBrush}"
+                BorderBrush="{DynamicResource SubtleBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="14,11"
+                RenderTransformOrigin="0.5,0.5"
+                MouseLeftButtonDown="Surface_MouseLeftButtonDown">
+            <Border.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="PanelScale" ScaleX="1" ScaleY="1" />
+                    <TranslateTransform x:Name="PanelSlide" X="0" Y="0" />
+                </TransformGroup>
+            </Border.RenderTransform>
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="24" ShadowDepth="6" Opacity="0.52" />
+            </Border.Effect>
+
+            <Grid Background="Transparent">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Slim Draggable Header (Kiro + Status + Session | New + Command Centre + Close) -->
+                <Grid Grid.Row="0" Background="Transparent" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+                        <controls:AgentCharacterControl x:Name="MiniCharacter"
+                                                        Width="28" Height="28"
+                                                        Margin="0,0,8,0"
+                                                        IsHitTestVisible="False" />
+                        <StackPanel VerticalAlignment="Center" Background="Transparent">
+                            <StackPanel Orientation="Horizontal" Background="Transparent">
+                                <TextBlock Text="Kiro"
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold" />
+                                <TextBlock x:Name="SessionChipText"
+                                           Text="· New"
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           FontSize="11"
+                                           Margin="6,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Background="Transparent" Margin="0,1,0,0">
+                                <Ellipse x:Name="StateDot"
+                                         Width="6" Height="6"
+                                         Fill="{DynamicResource AccentBrush}"
+                                         Margin="0,0,5,0"
+                                         VerticalAlignment="Center" />
+                                <TextBlock x:Name="StateText"
+                                           Text="Ready"
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           FontSize="11" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+                        <Button x:Name="CallButton"
+                                Content="&#xE717;"
+                                Style="{StaticResource IconButton}"
+                                Width="28" Height="28"
+                                FontSize="13"
+                                ToolTip="Start Live Screen Call (hands-free voice + screen watch)"
+                                Click="CallButton_Click"
+                                Margin="0,0,4,0"
+                                AutomationProperties.Name="Start live screen call" />
+
+                        <Button x:Name="NewSessionButton"
+                                Content="&#xE710;"
+                                Style="{StaticResource IconButton}"
+                                Width="28" Height="28"
+                                FontSize="12"
+                                ToolTip="Start New Session"
+                                Click="NewSessionButton_Click"
+                                Margin="0,0,4,0"
+                                AutomationProperties.Name="Start new session" />
+
+                        <Button Content="&#xE8A9;"
+                                Style="{StaticResource IconButton}"
+                                Width="28" Height="28"
+                                FontSize="13"
+                                ToolTip="Open Command Centre"
+                                Click="OpenCommandCentre_Click"
+                                Margin="0,0,4,0"
+                                AutomationProperties.Name="Open Command Centre" />
+
+                        <Button Content="&#xE711;"
+                                Style="{StaticResource IconButton}"
+                                Width="28" Height="28"
+                                FontSize="12"
+                                ToolTip="Hide Panel (Esc)"
+                                Click="DismissButton_Click"
+                                AutomationProperties.Name="Dismiss quick panel" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Scrollable Chat Messages Area (Collapsed when fresh so initial window is a compact bar) -->
+                <ScrollViewer x:Name="ChatScroll"
+                              Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              Background="Transparent"
+                              Visibility="Collapsed"
+                              Margin="0,0,0,8">
+                    <StackPanel Background="Transparent">
+                        <StackPanel x:Name="ChatMessagesPanel" Background="Transparent" />
+
+                        <!-- Claude-style Expandable Live Steps Dropdown -->
+                        <Expander x:Name="LiveStepsExpander"
+                                  IsExpanded="False"
+                                  Visibility="Collapsed"
+                                  Margin="0,4,0,2"
+                                  Foreground="{DynamicResource TextSecondaryBrush}">
+                            <Expander.Header>
+                                <TextBlock x:Name="LiveStepsHeaderText"
+                                           Text="Working..."
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           FontSize="11.5"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxWidth="360" />
+                            </Expander.Header>
+                            <Border Background="{DynamicResource CardSurfaceBrush}"
+                                    BorderBrush="{DynamicResource SubtleBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="10,7"
+                                    Margin="0,4,0,0">
+                                <StackPanel x:Name="LiveStepsListPanel" />
+                            </Border>
+                        </Expander>
+
+                        <!-- Live Thinking / Reading Page / Preparing Voice Pill (flows directly under latest message) -->
+                        <Border x:Name="StagePill"
+                                HorizontalAlignment="Left"
+                                Background="{DynamicResource CardSurfaceBrush}"
+                                BorderBrush="{DynamicResource SubtleBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10,5"
+                                Margin="0,4,0,2"
+                                Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Background="Transparent">
+                                <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                <TextBlock x:Name="StagePillText"
+                                           Text="Thinking..."
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxWidth="360" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Inline Notice / Error Banner -->
+                <Border x:Name="NoticeBanner"
+                        Grid.Row="3"
+                        Background="{DynamicResource WarningSoftBrush}"
+                        BorderBrush="{DynamicResource WarningBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="10,8"
+                        Margin="0,0,0,8"
+                        Visibility="Collapsed">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="NoticeIcon"
+                                   Text="&#xE946;"
+                                   FontFamily="{StaticResource IconFontFamily}"
+                                   FontSize="13.5"
+                                   Foreground="{DynamicResource WarningBrush}"
+                                   Margin="0,1,8,0"
+                                   VerticalAlignment="Top" />
+                        <TextBlock x:Name="NoticeText"
+                                   Grid.Column="1"
+                                   FontFamily="{StaticResource AppFontFamily}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="11.5"
+                                   TextWrapping="Wrap"
+                                   LineHeight="16.5" />
+                        <Button Grid.Column="2"
+                                Content="&#xE711;"
+                                Style="{StaticResource IconButton}"
+                                Width="22" Height="22"
+                                FontSize="9.5"
+                                Margin="6,-2,-4,0"
+                                Click="DismissNotice_Click"
+                                ToolTip="Dismiss notice" />
+                    </Grid>
+                </Border>
+
+                <!-- Inline Approval / Missing-Key Stack -->
+                <StackPanel Grid.Row="4" Background="Transparent">
+                    <Border x:Name="ApprovalCard"
+                            Background="{DynamicResource CardSurfaceBrush}"
+                            BorderBrush="{DynamicResource WarningBrush}"
+                            BorderThickness="1.2"
+                            CornerRadius="11"
+                            Padding="11,9"
+                            Margin="0,0,0,8"
+                            Visibility="Collapsed">
+                        <StackPanel Background="Transparent">
+                            <Grid Margin="0,0,0,5" Background="Transparent">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xEA18;"
+                                           FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="13.5"
+                                           Foreground="{DynamicResource WarningBrush}"
+                                           Margin="0,0,7,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock x:Name="ApprovalHeaderTitle"
+                                           Grid.Column="1"
+                                           Text="Approval needed before continuing"
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Border x:Name="ApprovalRiskBadge"
+                                        Grid.Column="2"
+                                        Background="{DynamicResource WarningSoftBrush}"
+                                        CornerRadius="6"
+                                        Padding="7,2"
+                                        Margin="8,0,0,0"
+                                        Visibility="Collapsed">
+                                    <TextBlock x:Name="ApprovalRiskText"
+                                               Text="Medium"
+                                               FontFamily="{StaticResource AppFontFamily}"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource WarningBrush}" />
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="ApprovalDetailText"
+                                       FontFamily="{StaticResource AppFontFamily}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,8" />
+                            <StackPanel x:Name="ApprovalScopePanel"
+                                        Orientation="Horizontal"
+                                        Margin="0,0,0,8"
+                                        Visibility="Collapsed"
+                                        Background="Transparent">
+                                <TextBlock Text="Folder access:"
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,8,0" />
+                                <RadioButton x:Name="ApprovalScopeReadOnlyRadio"
+                                             Content="ReadOnly"
+                                             Tag="ReadOnly"
+                                             GroupName="QuickApprovalScopeGroup"
+                                             Style="{StaticResource PillRadioButton}"
+                                             Padding="9,3"
+                                             FontSize="11"
+                                             Margin="0,0,6,0" />
+                                <RadioButton x:Name="ApprovalScopeReadWriteRadio"
+                                             Content="ReadWrite"
+                                             Tag="ReadWrite"
+                                             GroupName="QuickApprovalScopeGroup"
+                                             Style="{StaticResource PillRadioButton}"
+                                             Padding="9,3"
+                                             FontSize="11" />
+                            </StackPanel>
+                            <Grid Background="Transparent">
+                                <CheckBox x:Name="ApprovalSessionCheck"
+                                          Content="Allow for this session"
+                                          Style="{StaticResource ModernCheckBox}"
+                                          VerticalAlignment="Center"
+                                          Visibility="Collapsed" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Background="Transparent">
+                                    <Button Content="Deny" Style="{StaticResource DangerSubtleButton}" Margin="0,0,8,0" Click="DenyApproval_Click" />
+                                    <Button Content="Approve" Style="{StaticResource AccentButton}" Padding="12,5" Click="ApproveAction_Click" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- On-Demand Screen Capture Preview Pill (Only visible after explicit user/tool capture) -->
+                    <Border x:Name="CaptureAttachmentBanner"
+                            Background="{DynamicResource CardSurfaceBrush}"
+                            BorderBrush="{DynamicResource AccentBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="8,6"
+                            Margin="0,0,0,8"
+                            Visibility="Collapsed">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="48" Height="30" CornerRadius="5" ClipToBounds="True" Margin="0,0,9,0" Background="{DynamicResource InputSurfaceBrush}">
+                                <Image x:Name="CapturePreviewImage" Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Background="Transparent">
+                                <TextBlock x:Name="CapturePreviewTitle"
+                                           Text="Screen captured"
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="Will inspect this capture on your next message"
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           FontSize="10"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <Button Grid.Column="2"
+                                    Content="&#xE711;"
+                                    Style="{StaticResource IconButton}"
+                                    Width="24" Height="24"
+                                    FontSize="9.5"
+                                    ToolTip="Remove capture attachment"
+                                    Click="ClearCaptureAttachment_Click" />
+                        </Grid>
+                    </Border>
+
+                    <Border x:Name="MissingKeyCard"
+                            Background="{DynamicResource CardSurfaceBrush}"
+                            BorderBrush="{DynamicResource AccentBrush}"
+                            BorderThickness="1"
+                            CornerRadius="11"
+                            Padding="11,9"
+                            Margin="0,0,0,8"
+                            Visibility="Collapsed">
+                        <StackPanel Background="Transparent">
+                            <StackPanel Orientation="Horizontal" Background="Transparent" Margin="0,0,0,4">
+                                <TextBlock Text="&#xE8D7;"
+                                           FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="13"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           Margin="0,0,7,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock x:Name="MissingKeyTitle"
+                                           Text="API key needed"
+                                           FontFamily="{StaticResource AppFontFamily}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                            <TextBlock x:Name="MissingKeySubtitle"
+                                       FontFamily="{StaticResource AppFontFamily}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,7" />
+                            <Grid Background="Transparent">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <PasswordBox x:Name="QuickKeyInput"
+                                             Style="{StaticResource ModernPasswordBox}"
+                                             Height="32"
+                                             Padding="9,5"
+                                             Margin="0,0,6,0" />
+                                <Button Grid.Column="1" Content="Save" Style="{StaticResource AccentButton}" Padding="11,5" Margin="0,0,6,0" Click="SaveQuickKey_Click" />
+                                <Button Grid.Column="2" Content="Keys" Style="{StaticResource ModernButton}" Padding="9,5" Click="OpenKeysSection_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Sleek Unified Chat Bar (Speak + Capture + Attach | Input | Mic + Send/Stop) -->
+                <Border Grid.Row="5"
+                        Background="{DynamicResource InputSurfaceBrush}"
+                        BorderBrush="{DynamicResource SubtleBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="13"
+                        Padding="6,4">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Speak Toggle Icon -->
+                        <Button x:Name="SpeakToggleButton"
+                                Grid.Column="0"
+                                Content="&#xE74F;"
+                                Style="{StaticResource IconButton}"
+                                Width="30" Height="30"
+                                Margin="0,0,2,0"
+                                ToolTip="Voice reply: Off (click to toggle)"
+                                Click="SpeakToggle_Click"
+                                AutomationProperties.Name="Toggle spoken reply" />
+
+                        <!-- On-Demand Screen Capture Icon (Explicit Only) -->
+                        <Button x:Name="CaptureScreenButton"
+                                Grid.Column="1"
+                                Content="&#xE722;"
+                                Style="{StaticResource IconButton}"
+                                Width="30" Height="30"
+                                Margin="0,0,2,0"
+                                ToolTip="Capture active window on demand (visible, never silent)"
+                                Click="CaptureScreenButton_Click"
+                                AutomationProperties.Name="Capture screenshot" />
+
+                        <!-- Attach File / Folder Access Icon -->
+                        <Button x:Name="AttachPathButton"
+                                Grid.Column="2"
+                                Content="&#xE723;"
+                                Style="{StaticResource IconButton}"
+                                Width="30" Height="30"
+                                Margin="0,0,4,0"
+                                ToolTip="Attach file or grant folder access to Kiro"
+                                Click="AttachPathButton_Click"
+                                AutomationProperties.Name="Attach file or folder" />
+
+                        <!-- Input with Placeholder -->
+                        <Grid Grid.Column="3" Background="Transparent" Margin="2,0,6,0">
+                            <TextBlock x:Name="PromptPlaceholder"
+                                       Text="Message Kiro..."
+                                       FontFamily="{StaticResource AppFontFamily}"
+                                       FontSize="12.5"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False" />
+                            <TextBox x:Name="PromptInput"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     CaretBrush="{DynamicResource AccentBrush}"
+                                     FontFamily="{StaticResource AppFontFamily}"
+                                     BorderThickness="0"
+                                     FontSize="12.5"
+                                     VerticalContentAlignment="Center"
+                                     AutomationProperties.Name="Message Kiro"
+                                     TextChanged="PromptInput_TextChanged"
+                                     KeyDown="PromptInput_KeyDown" />
+                        </Grid>
+
+                        <!-- Mic Icon (beside Send) -->
+                        <Button x:Name="MicButton"
+                                Grid.Column="4"
+                                Content="&#xE720;"
+                                Style="{StaticResource IconButton}"
+                                Width="30" Height="30"
+                                Margin="0,0,4,0"
+                                ToolTip="Push-to-Talk Voice Input"
+                                Click="MicButton_Click"
+                                AutomationProperties.Name="Push to talk microphone toggle" />
+
+                        <!-- Send / Stop Action -->
+                        <Button x:Name="SendButton"
+                                Grid.Column="5"
+                                Content="&#xE724;"
+                                Style="{StaticResource AccentButton}"
+                                FontFamily="{StaticResource IconFontFamily}"
+                                FontSize="12"
+                                Width="30" Height="30"
+                                Padding="0"
+                                ToolTip="Send (Enter)"
+                                Click="SendButton_Click"
+                                AutomationProperties.Name="Send prompt" />
+
+                        <Button x:Name="StopButton"
+                                Grid.Column="5"
+                                Content="&#xE71A;"
+                                Style="{StaticResource DangerSubtleButton}"
+                                FontFamily="{StaticResource IconFontFamily}"
+                                FontSize="11.5"
+                                Width="30" Height="30"
+                                Padding="0"
+                                ToolTip="Stop"
+                                Click="StopButton_Click"
+                                Visibility="Collapsed"
+                                AutomationProperties.Name="Stop active operation" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Edge/Corner Resize Grips for both Width & Height adjustment -->
+        <Thumb Width="10" HorizontalAlignment="Right" Margin="0,16,4,18" Cursor="SizeWE" DragDelta="RightResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted">
+            <Thumb.Template>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="#01000000" />
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+        <Thumb Height="10" VerticalAlignment="Bottom" Margin="16,0,18,4" Cursor="SizeNS" DragDelta="BottomResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted">
+            <Thumb.Template>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="#01000000" />
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+        <Thumb Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4" Cursor="SizeNWSE" DragDelta="CornerResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted">
+            <Thumb.Template>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="#01000000" />
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+    </Grid>
+</Window>

@@ -1,0 +1,49 @@
+<!--
+  ScreenBorderOverlay.xaml — click-through glowing frame that hugs a monitor or a window.
+  The glow rings (core + bloom/haze + capture flash) are created in code so they can be re-laid-out
+  cheaply while the watched window is being dragged. Everything here is static structure.
+
+  Layer order (bottom → top):
+    BloomLayer   many thin rings, alpha follows (bloom 28 % over 14 px) + (haze 8 % over 40 px) → breathes
+    CoreLayer    one 2 px line at 70 %, constant (never blinks off)
+    ShutterHost  capture veil + scan band, clipped to the watched rect's rounded shape
+    FlashLayer   4 px mist ring that pops on capture
+-->
+<Window x:Class="Kiro.Controls.ScreenBorderOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kiro Screen Border"
+        WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" Focusable="False" IsHitTestVisible="False"
+        Width="100" Height="100" UseLayoutRounding="False" SnapsToDevicePixels="False">
+
+  <Grid x:Name="Root" Opacity="0" IsHitTestVisible="False">
+    <Canvas x:Name="Stage" IsHitTestVisible="False">
+
+      <!-- If 4K profiling ever shows cost, try CacheMode="BitmapCache" here (see notes). -->
+      <Canvas x:Name="BloomLayer" Opacity="0.70"/>
+      <Canvas x:Name="CoreLayer" Opacity="0.70"/>
+
+      <Canvas x:Name="ShutterHost" Width="10" Height="10">
+        <Rectangle x:Name="Veil" Fill="#EAF3F1" Opacity="0"/>
+        <!-- 80 px trailing gradient + a crisp 2 px leading edge -->
+        <Rectangle x:Name="ScanBand" Height="82" Opacity="0">
+          <Rectangle.Fill>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#00EAF3F1" Offset="0"/>
+              <GradientStop Color="#40EAF3F1" Offset="0.90"/>
+              <GradientStop Color="#99EAF3F1" Offset="0.975"/>
+              <GradientStop Color="#FFEAF3F1" Offset="0.976"/>
+              <GradientStop Color="#FFEAF3F1" Offset="1"/>
+            </LinearGradientBrush>
+          </Rectangle.Fill>
+          <Rectangle.RenderTransform>
+            <TranslateTransform x:Name="ScanShift" Y="-100"/>
+          </Rectangle.RenderTransform>
+        </Rectangle>
+      </Canvas>
+
+      <Canvas x:Name="FlashLayer" Opacity="0"/>
+    </Canvas>
+  </Grid>
+</Window>

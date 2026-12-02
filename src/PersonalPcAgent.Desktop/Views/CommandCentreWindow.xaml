@@ -1,0 +1,820 @@
+<Window x:Class="PersonalPcAgent.Desktop.Views.CommandCentreWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:PersonalPcAgent.Desktop.Controls"
+        Title="Kiro — Command Centre"
+        Icon="pack://application:,,,/Assets/kiro.ico"
+        Width="980"
+        Height="660"
+        MinWidth="840"
+        MinHeight="560"
+        Background="{DynamicResource ShellBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="216" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Navigation Rail (5 focused tabs) -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource NavRailBrush}"
+                BorderBrush="{DynamicResource SubtleBorderBrush}"
+                BorderThickness="0,0,1,0"
+                Padding="14,18">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Companion Brand Header -->
+                <StackPanel Orientation="Horizontal" Margin="4,0,4,20">
+                    <controls:AgentCharacterControl x:Name="RailCharacter"
+                                                    Width="36" Height="36"
+                                                    Margin="0,0,10,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Kiro"
+                                   FontFamily="{StaticResource AppFontFamily}"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock x:Name="RailStateSubtitle"
+                                   Text="Ready · Kiro Companion"
+                                   FontFamily="{StaticResource AppFontFamily}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 5 Navigation Items -->
+                <Grid Grid.Row="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <RadioButton x:Name="NavHome" Style="{StaticResource NavRailButton}" IsChecked="True" Tag="General" Checked="NavRail_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE80F;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="General" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavProviders" Style="{StaticResource NavRailButton}" Tag="Providers" Checked="NavRail_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="AI, Voice &amp; Search" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavWorkspaces" Style="{StaticResource NavRailButton}" Tag="Workspaces" Checked="NavRail_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Folders &amp; Access" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavMemory" Style="{StaticResource NavRailButton}" Tag="Memory" Checked="NavRail_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE82D;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Memory" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Margin="0,8,0,10">
+                        <Border Height="1" Background="{DynamicResource SubtleBorderBrush}" Margin="6,0,6,10" />
+                        <RadioButton x:Name="NavActivity" Style="{StaticResource NavRailButton}" Tag="System" Checked="NavRail_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="System &amp; Logs" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Rail Footer -->
+                <Border Grid.Row="2"
+                        Background="{DynamicResource CardSurfaceBrush}"
+                        BorderBrush="{DynamicResource SubtleBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="10,9">
+                    <StackPanel>
+                        <TextBlock x:Name="RailHotkeyText"
+                                   Text="Hotkey: Ctrl+Alt+Space"
+                                   FontSize="11"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="DPAPI-encrypted local vault"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Column="1" Margin="26,20,26,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Top Page Header -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <TextBlock x:Name="PageTitleText"
+                               Text="General"
+                               FontFamily="{StaticResource AppFontFamily}"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock x:Name="PageSubtitleText"
+                               Text="Presence, appearance, screen glow, and assistant readiness"
+                               FontFamily="{StaticResource AppFontFamily}"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,3,0,0" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource ModernButton}" Click="SummonPanel_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource IconFontFamily}" FontSize="12.5" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Quick Panel" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- In-App Notification Banner -->
+            <Border x:Name="InAppBanner"
+                    Grid.Row="1"
+                    Background="{DynamicResource AccentSoftBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="13,10"
+                    Margin="0,0,0,14"
+                    Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="InAppBannerIcon"
+                               Text="&#xE946;"
+                               FontFamily="{StaticResource IconFontFamily}"
+                               FontSize="15"
+                               Foreground="{DynamicResource AccentBrush}"
+                               Margin="0,0,10,0"
+                               VerticalAlignment="Center" />
+                    <TextBlock x:Name="InAppBannerText"
+                               Grid.Column="1"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="2"
+                            Content="&#xE711;"
+                            Style="{StaticResource IconButton}"
+                            Width="26" Height="26"
+                            FontSize="10"
+                            Click="DismissInAppBanner_Click" />
+                </Grid>
+            </Border>
+
+            <!-- Section Views (5 Tabs) -->
+            <Grid Grid.Row="2">
+                <!-- 1. GENERAL -->
+                <ScrollViewer x:Name="HomeSection" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="680" HorizontalAlignment="Stretch">
+                        <!-- Compact Status Strip -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <controls:AgentCharacterControl x:Name="HomeCharacter" Width="48" Height="48" Margin="0,0,14,0" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="HomeHeroTitle"
+                                               Text="Kiro is ready"
+                                               FontSize="15.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock x:Name="HomeHeroSubtitle"
+                                               Text="Active workspace: Auto · Hotkey Ctrl+Alt+Space"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Response & Voice Presentation -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Response &amp; Voice Presentation" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Choose whether Kiro replies inside the Quick Panel popup or speaks directly from the floating companion." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,12" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <RadioButton x:Name="WithPopupModeRadio" Content="With Popup (Chat Window)" GroupName="ResponseModeGroup" Style="{StaticResource PillRadioButton}" IsChecked="True" Margin="0,0,8,0" Tag="WithPopup" Checked="ResponseModeRadio_Checked" />
+                                    <RadioButton x:Name="FloatingCompanionModeRadio" Content="Floating Companion (Hands-Free)" GroupName="ResponseModeGroup" Style="{StaticResource PillRadioButton}" Tag="FloatingCompanion" Checked="ResponseModeRadio_Checked" />
+                                </StackPanel>
+                                <CheckBox x:Name="FloatingCaptionsCheck"
+                                          Content="Show live activity &amp; step status above Kiro"
+                                          Style="{StaticResource ModernCheckBox}"
+                                          IsChecked="True"
+                                          Click="FloatingCaptionsCheck_Click" />
+                                <CheckBox x:Name="SpeechCaptionsCheck"
+                                          Content="Show live speech transcript captions while Kiro speaks"
+                                          Style="{StaticResource ModernCheckBox}"
+                                          IsChecked="False"
+                                          Margin="0,8,0,0"
+                                          Click="SpeechCaptionsCheck_Click" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Appearance & Screen Glow -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Appearance &amp; Screen Glow" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Neutral smoked glass adapts to any wallpaper; choose theme and your Live Call / screenshot border glow." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,12" />
+
+                                <TextBlock Text="Theme" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                    <RadioButton x:Name="DarkThemeRadio" Content="Dark (Default)" GroupName="ThemeMode" Style="{StaticResource PillRadioButton}" IsChecked="True" Margin="0,0,8,0" Checked="ThemeRadio_Checked" />
+                                    <RadioButton x:Name="LightThemeRadio" Content="Light" GroupName="ThemeMode" Style="{StaticResource PillRadioButton}" Checked="ThemeRadio_Checked" />
+                                </StackPanel>
+
+                                <TextBlock Text="Screen Border Glow Preset" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                <WrapPanel>
+                                    <RadioButton x:Name="GlowMistTealRadio" GroupName="GlowPresetGroup" Style="{StaticResource PillRadioButton}" Tag="MistTeal" IsChecked="True" Margin="0,0,8,6" Checked="GlowPresetRadio_Checked">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="10" Height="10" Fill="#66BEB4" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Mist Teal" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="GlowGlacierRadio" GroupName="GlowPresetGroup" Style="{StaticResource PillRadioButton}" Tag="Glacier" Margin="0,0,8,6" Checked="GlowPresetRadio_Checked">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="10" Height="10" Fill="#8CC7D9" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Glacier" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="GlowLanternRadio" GroupName="GlowPresetGroup" Style="{StaticResource PillRadioButton}" Tag="Lantern" Margin="0,0,8,6" Checked="GlowPresetRadio_Checked">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="10" Height="10" Fill="#E0AE62" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Lantern" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="GlowSageFogRadio" GroupName="GlowPresetGroup" Style="{StaticResource PillRadioButton}" Tag="SageFog" Margin="0,0,0,6" Checked="GlowPresetRadio_Checked">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="10" Height="10" Fill="#A9C3A4" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Sage Fog" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Provider & Key Readiness -->
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Provider &amp; Key Readiness" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10" />
+                                <StackPanel x:Name="HomeReadinessList" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 2. AI, VOICE & SEARCH (Unified Providers + Inline Keys) -->
+                <ScrollViewer x:Name="ProvidersSection" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel MaxWidth="720" HorizontalAlignment="Stretch">
+                        <!-- DPAPI Key Import Bar -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Encrypted Key Vault (Windows DPAPI)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Import .env or .json keys once or manage rotating keys per provider below. Raw keys are never logged."
+                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,16,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Style="{StaticResource AccentButton}" VerticalAlignment="Center" Click="ImportKeysFromFile_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8E5;" FontFamily="{StaticResource IconFontFamily}" FontSize="13" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Import keys from file" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- LLM Endpoints Card -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="AI Models &amp; Vision Routing" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock Text="Configure your active reasoning LLM (e.g. Cupbearer Gemini) and optional dedicated Vision pool."
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,12,0" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="New Profile" Style="{StaticResource ModernButton}" VerticalAlignment="Center" Click="NewLlmProfile_Click" />
+                                </Grid>
+
+                                <StackPanel x:Name="SavedLlmProfilesPanel" Margin="0,0,0,12" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="155" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Quick Preset:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <WrapPanel Grid.Column="1" Margin="0,5">
+                                        <Button Content="Cupbearer (Local)" Style="{StaticResource ModernButton}" Padding="10,4" Margin="0,0,6,4" Tag="Cupbearer" Click="LlmPreset_Click" />
+                                        <Button Content="Groq" Style="{StaticResource ModernButton}" Padding="10,4" Margin="0,0,6,4" Tag="Groq" Click="LlmPreset_Click" />
+                                        <Button Content="OpenAI" Style="{StaticResource ModernButton}" Padding="10,4" Margin="0,0,6,4" Tag="OpenAI" Click="LlmPreset_Click" />
+                                        <Button Content="OpenRouter" Style="{StaticResource ModernButton}" Padding="10,4" Margin="0,0,6,4" Tag="OpenRouter" Click="LlmPreset_Click" />
+                                        <Button Content="Ollama (Local)" Style="{StaticResource ModernButton}" Padding="10,4" Margin="0,0,6,4" Tag="Ollama" Click="LlmPreset_Click" />
+                                    </WrapPanel>
+
+                                    <TextBlock Text="Provider Name:" Grid.Row="1" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <TextBox x:Name="LlmProfileNameBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource ModernTextBox}" Margin="0,5" />
+
+                                    <TextBlock Text="Base URL:" Grid.Row="2" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <TextBox x:Name="LlmBaseUrlBox" Grid.Row="2" Grid.Column="1" Style="{StaticResource ModernTextBox}" Margin="0,5" />
+
+                                    <TextBlock Text="Model ID:" Grid.Row="3" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <Grid Grid.Row="3" Grid.Column="1" Margin="0,5">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="LlmModelIdBox" Style="{StaticResource ModernTextBox}" />
+                                        <Button Grid.Column="1" Content="Fetch Models" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="FetchLlmModels_Click" />
+                                        <Button Grid.Column="2" Content="Test" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="TestEditingLlmProfile_Click" />
+                                    </Grid>
+
+                                    <TextBlock Text="Fetched Models:" Grid.Row="4" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <ComboBox x:Name="FetchedModelsCombo" Grid.Row="4" Grid.Column="1" Style="{StaticResource ModernComboBox}" Margin="0,5" SelectionChanged="FetchedModelsCombo_SelectionChanged" />
+
+                                    <TextBlock Text="Capabilities:" Grid.Row="5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
+                                        <CheckBox x:Name="LlmVisionCheck" Content="Main LLM supports Vision" Style="{StaticResource ModernCheckBox}" Margin="0,0,18,0" />
+                                        <CheckBox x:Name="LlmToolsCheck" Content="Supports Tool Calls" Style="{StaticResource ModernCheckBox}" IsChecked="True" />
+                                    </StackPanel>
+
+                                    <TextBlock Text="Context Window:" Grid.Row="6" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <TextBox x:Name="LlmContextWindowBox" Grid.Row="6" Grid.Column="1" Style="{StaticResource ModernTextBox}" Margin="0,5" ToolTip="Model context window in tokens (e.g. 1000000 for Gemini, 128000 for GPT-4o/Groq, 32768 for small local models)" />
+
+                                    <TextBlock Text="Vision Model (opt.):" Grid.Row="7" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <TextBox x:Name="VisionModelBox" Grid.Row="7" Grid.Column="1" Style="{StaticResource ModernTextBox}" Margin="0,5" ToolTip="Dedicated vision pool (e.g. 'vision' on Cupbearer) for screenshot analysis" />
+
+                                    <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Button Content="Save &amp; Activate LLM Provider" Style="{StaticResource AccentButton}" Click="SaveLlmProfile_Click" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Voice (STT & TTS) Card -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Voice (Groq STT &amp; Cartesia TTS)" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="155" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Cartesia Voice ID:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <Grid Grid.Column="1" Margin="0,5">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TtsVoiceIdBox" Style="{StaticResource ModernTextBox}" />
+                                        <Button Grid.Column="1" Content="Fetch Voices" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="FetchCartesiaVoices_Click" />
+                                        <Button Grid.Column="2" Content="Test Voice" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="TestCartesiaVoice_Click" />
+                                    </Grid>
+                                    <TextBlock Text="Pick Fetched Voice:" Grid.Row="1" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <ComboBox x:Name="CartesiaVoicesCombo" Grid.Row="1" Grid.Column="1" Style="{StaticResource ModernComboBox}" Margin="0,5" SelectionChanged="CartesiaVoicesCombo_SelectionChanged" />
+                                </Grid>
+
+                                <Expander Header="Advanced voice model settings" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0">
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="155" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="STT Model:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                        <TextBox x:Name="SttModelBox" Grid.Column="1" Style="{StaticResource ModernTextBox}" Margin="0,5" />
+                                        <TextBlock Text="STT Language (ISO):" Grid.Row="1" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                        <TextBox x:Name="SttLangBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource ModernTextBox}" Margin="0,5" />
+                                        <TextBlock Text="TTS Model:" Grid.Row="2" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                        <TextBox x:Name="TtsModelBox" Grid.Row="2" Grid.Column="1" Style="{StaticResource ModernTextBox}" Margin="0,5" />
+                                    </Grid>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Web Search Card -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Web Search &amp; Fallback" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock Text="Tavily runs first-class with key failover; DuckDuckGo handles automatic fallback."
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,16,0" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource ModernButton}" VerticalAlignment="Center" Click="TestSearch_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFontFamily}" FontSize="12.5" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Test search" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="155" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Preferred Priority:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                    <ComboBox x:Name="SearchEngineCombo" Grid.Column="1" Style="{StaticResource ModernComboBox}" Margin="0,5" SelectedIndex="0">
+                                        <ComboBoxItem Content="Auto (Tavily → SearXNG → DuckDuckGo)" Tag="Auto" />
+                                        <ComboBoxItem Content="Tavily first" Tag="Tavily" />
+                                        <ComboBoxItem Content="SearXNG first" Tag="SearXNG" />
+                                        <ComboBoxItem Content="DuckDuckGo only/first" Tag="DuckDuckGo" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <Expander Header="Advanced: Custom SearXNG URL" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0">
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="155" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="SearXNG URL (optional):" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5" />
+                                        <TextBox x:Name="SearXngUrlBox" Grid.Column="1" Style="{StaticResource ModernTextBox}" Margin="0,5" />
+                                    </Grid>
+                                </Expander>
+
+                                <StackPanel x:Name="SearchTestResultsPanel" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Button Content="Save Voice &amp; Search Settings" Style="{StaticResource AccentButton}" Click="SaveProviders_Click" />
+                        </StackPanel>
+
+                        <!-- Per-Provider Encrypted API Keys -->
+                        <TextBlock Text="API Keys (Rotating Pools)" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="2,0,0,10" />
+                        <StackPanel x:Name="KeyCardsContainer" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 3. FOLDERS & ACCESS -->
+                <Grid x:Name="WorkspacesSection" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Execution Permission Mode (3 Modes) -->
+                    <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Execution Permission Mode" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock x:Name="PermissionModeHintText"
+                                       Text="Reads run automatically in approved folders; writes, edits, and commands require confirmation."
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,10" />
+                            <WrapPanel>
+                                <RadioButton x:Name="PermModeAskAllRadio"
+                                             Content="Ask Everything"
+                                             Tag="AskEverything"
+                                             GroupName="ExecPermModeGroup"
+                                             Style="{StaticResource PillRadioButton}"
+                                             Margin="0,0,8,4"
+                                             Checked="PermissionModeRadio_Checked" />
+                                <RadioButton x:Name="PermModeAutoReadRadio"
+                                             Content="Auto-Read, Ask Write"
+                                             Tag="AutoReadAskWrite"
+                                             GroupName="ExecPermModeGroup"
+                                             Style="{StaticResource PillRadioButton}"
+                                             Margin="0,0,8,4"
+                                             IsChecked="True"
+                                             Checked="PermissionModeRadio_Checked" />
+                                <RadioButton x:Name="PermModeAutonomousRadio"
+                                             Content="Autonomous in Approved"
+                                             Tag="AutonomousApproved"
+                                             GroupName="ExecPermModeGroup"
+                                             Style="{StaticResource PillRadioButton}"
+                                             Margin="0,0,0,4"
+                                             Checked="PermissionModeRadio_Checked" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Lead directly with Approved Folders -->
+                    <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <StackPanel Margin="0,0,0,8">
+                                <TextBlock Text="Approved Folders &amp; Permission Levels" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Grant Kiro ReadOnly or ReadWrite access to specific folders (e.g. Downloads, Projects)." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="WorkspaceRootTargetCombo" Visibility="Collapsed" />
+                                <TextBox x:Name="NewRootPathBox" Grid.Column="0" Style="{StaticResource ModernTextBox}" ToolTip="Folder path (e.g. C:\Users\you\Downloads)" />
+                                <Button Grid.Column="2" Content="Browse..." Style="{StaticResource ModernButton}" Click="BrowseFolderRoot_Click" />
+                                <ComboBox x:Name="NewRootPermCombo" Grid.Column="4" Style="{StaticResource ModernComboBox}" SelectedIndex="0" ToolTip="Folder permission level">
+                                    <ComboBoxItem Content="ReadOnly" Tag="ReadOnly" />
+                                    <ComboBoxItem Content="ReadWrite" Tag="ReadWrite" />
+                                </ComboBox>
+                                <Button Grid.Column="6" Content="Grant Access" Style="{StaticResource AccentButton}" Click="AddWorkspaceRoot_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Optional Workspace Group Creation (Collapsed by default) -->
+                    <Expander Grid.Row="2" Header="Advanced: Create workspace group" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,2,12">
+                        <Border Style="{StaticResource CardBorder}" Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="NewWorkspaceName" Style="{StaticResource ModernTextBox}" ToolTip="Workspace name (e.g. MyProject)" />
+                                <TextBox x:Name="NewWorkspaceDesc" Grid.Column="2" Style="{StaticResource ModernTextBox}" ToolTip="Short description or project focus" />
+                                <Button Grid.Column="4" Style="{StaticResource AccentButton}" Click="AddWorkspace_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFontFamily}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Add Workspace" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Expander>
+
+                    <Border Grid.Row="3" Style="{StaticResource CardBorder}">
+                        <Grid>
+                            <ScrollViewer x:Name="WorkspacesScroll" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="WorkspacesItems" />
+                            </ScrollViewer>
+                            <StackPanel x:Name="WorkspacesEmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFontFamily}" FontSize="32" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                                <TextBlock Text="No folders approved yet" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Add a folder above (such as Downloads or a project directory) with ReadOnly or ReadWrite permission."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" MaxWidth="390" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 4. MEMORY -->
+                <Grid x:Name="MemorySection" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Durable Memories -->
+                        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Durable Memories (Explicitly Saved)" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10" />
+                                <ScrollViewer x:Name="MemoriesScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl x:Name="MemoriesItems" />
+                                </ScrollViewer>
+                                <StackPanel x:Name="MemoriesEmptyState" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                                    <TextBlock Text="&#xE82D;" FontFamily="{StaticResource IconFontFamily}" FontSize="26" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                    <TextBlock Text="No pinned durable memories yet" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Approved preferences and long-term facts appear here. Your recent chat sessions are shown below."
+                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" MaxWidth="360" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Auto-Saved Session Memory Summaries -->
+                        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Session Memory (Auto-Saved Conversations)" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="Clean Empty" Style="{StaticResource ModernButton}" Padding="10,4" Click="CleanEmptySessions_Click" />
+                                </Grid>
+                                <ScrollViewer x:Name="SessionSummariesScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl x:Name="SessionSummariesItems" />
+                                </ScrollViewer>
+                                <StackPanel x:Name="SessionSummariesEmptyState" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                                    <TextBlock Text="No saved sessions yet" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Closed conversations are summarized here automatically so Kiro remembers prior context."
+                                               FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" MaxWidth="360" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Collapsed Persisted Tasks -->
+                        <Expander Grid.Row="2" Header="Persisted multi-step tasks" Foreground="{DynamicResource TextSecondaryBrush}">
+                            <Border Style="{StaticResource CardBorder}" Margin="0,8,0,0" MaxHeight="220">
+                                <Grid>
+                                    <ScrollViewer x:Name="TasksScroll" VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl x:Name="TasksItems" />
+                                    </ScrollViewer>
+                                    <StackPanel x:Name="TasksEmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Margin="0,12">
+                                        <TextBlock Text="No tasks yet" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Multi-step tasks launched from the Quick Panel will appear here." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Expander>
+                    </Grid>
+
+                    <!-- Inline Session Transcript & Linked Memory Inspector -->
+                    <Border x:Name="SessionInspectorBorder"
+                            Grid.Column="1"
+                            Width="360"
+                            Margin="12,0,0,0"
+                            Style="{StaticResource CardBorder}"
+                            Visibility="Collapsed">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock x:Name="SessionInspectorTitle" Text="Session Transcript" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock x:Name="SessionInspectorMeta" Text="" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Close" Style="{StaticResource ModernButton}" Padding="10,4" VerticalAlignment="Top" Click="CloseSessionInspector_Click" />
+                            </Grid>
+
+                            <StackPanel x:Name="SessionInspectorLinksPanel" Grid.Row="1" Margin="0,0,0,8" Visibility="Collapsed" />
+
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="SessionInspectorMessages" />
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 5. SYSTEM & LOGS -->
+                <Grid x:Name="ActivitySection" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Maintenance Actions -->
+                    <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Database &amp; Runtime Maintenance" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Refresh diagnostics or create a timestamped SQLite WAL backup." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource ModernButton}" Margin="0,0,8,0" Click="RefreshButton_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFontFamily}" FontSize="12.5" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource AccentButton}" Click="BackupButton_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE74E;" FontFamily="{StaticResource IconFontFamily}" FontSize="12.5" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Backup DB" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Runtime Diagnostics -->
+                    <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Runtime Diagnostics" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                            <TextBox x:Name="DiagnosticsBox"
+                                     Style="{StaticResource ModernTextBox}"
+                                     FontFamily="{StaticResource MonoFontFamily}"
+                                     FontSize="12"
+                                     IsReadOnly="True"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     MaxHeight="160" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Redacted Logs -->
+                    <Border Grid.Row="2" Style="{StaticResource CardBorder}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Recent Activity Logs (Redacted)" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10" />
+                            <ScrollViewer x:Name="LogsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="LogsItems" />
+                            </ScrollViewer>
+                            <StackPanel x:Name="LogsEmptyState" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFontFamily}" FontSize="28" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,8" />
+                                <TextBlock Text="No logs recorded yet" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
