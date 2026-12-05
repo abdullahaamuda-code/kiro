@@ -249,11 +249,58 @@ public partial class QuickPanelWindow : Window
         ChatScroll.ScrollToEnd();
     }
 
+    private ChatBubbleControl? _activeSpokenBubble;
+
     public void AddAssistantMessageBubble(string markdownText)
     {
-        ChatMessagesPanel.Children.Add(ChatBubbleControl.CreateAssistantBubble(markdownText));
+        var bubble = ChatBubbleControl.CreateAssistantBubble(markdownText);
+        bubble.SpeakRequested += async (_, md) => await HandleBubbleSpeakRequestedAsync(bubble, md);
+        ChatMessagesPanel.Children.Add(bubble);
         UpdateCompactOrExpandedState();
         ChatScroll.ScrollToEnd();
+    }
+
+    private async Task HandleBubbleSpeakRequestedAsync(ChatBubbleControl bubble, string markdownText)
+    {
+        if (_activeSpokenBubble == bubble && _runtime.StateMachine.CurrentState == AgentRuntimeState.Speaking)
+        {
+            CartesiaTtsProvider.StopPlayback();
+            _activeSpokenBubble.SetSpeakingState(false);
+            _activeSpokenBubble = null;
+            return;
+        }
+
+        if (!_runtime.CartesiaTtsKeyPool.HasAnyKey)
+        {
+            PromptForMissingKey(ManagedKeyProvider.Cartesia, "Voice playback uses Cartesia TTS. Add your Cartesia API key below.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_runtime.CurrentProviderConfig.TtsVoiceId))
+        {
+            PromptForMissingKey(ManagedKeyProvider.Cartesia, "Set a Cartesia Voice ID in AI, Voice & Search to read replies aloud.");
+            return;
+        }
+
+        _activeSpokenBubble?.SetSpeakingState(false);
+        _activeSpokenBubble = bubble;
+        bubble.SetSpeakingState(true);
+        try
+        {
+            await _runtime.SpeakTextAloudAsync(markdownText, fullDetail: true);
+        }
+        catch (Exception ex)
+        {
+            ShowInlineNotice($"Voice playback couldn't play: {ex.Message}", isError: false, isWarning: true);
+        }
+        finally
+        {
+            bubble.SetSpeakingState(false);
+            if (_activeSpokenBubble == bubble)
+            {
+                _activeSpokenBubble = null;
+            }
+        }
     }
 
     public void ShowInlineNotice(string message, bool isError, bool isWarning)

@@ -248,6 +248,12 @@
                                           IsChecked="False"
                                           Margin="0,8,0,0"
                                           Click="SpeechCaptionsCheck_Click" />
+                                <CheckBox x:Name="SpeakFullRepliesCheck"
+                                          Content="Read full replies aloud (don't summarize long answers)"
+                                          Style="{StaticResource ModernCheckBox}"
+                                          IsChecked="False"
+                                          Margin="0,8,0,0"
+                                          Click="SpeakFullRepliesCheck_Click" />
                             </StackPanel>
                         </Border>
 

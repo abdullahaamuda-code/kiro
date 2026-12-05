@@ -10,13 +10,31 @@
                 BorderThickness="1">
             <StackPanel Background="Transparent">
                 <StackPanel x:Name="ContentHost" Background="Transparent" />
-                <TextBlock x:Name="StatusMetaText"
-                           FontFamily="{StaticResource AppFontFamily}"
-                           FontSize="10.5"
-                           Foreground="{DynamicResource TextMutedBrush}"
-                           Margin="0,4,0,0"
-                           HorizontalAlignment="Right"
-                           Visibility="Collapsed" />
+                <Grid x:Name="FooterRow" Margin="0,5,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="SpeakButton"
+                            Grid.Column="0"
+                            Style="{StaticResource IconButton}"
+                            Width="24"
+                            Height="24"
+                            FontSize="11.5"
+                            Content="&#xE767;"
+                            ToolTip="Read full reply aloud"
+                            Visibility="Collapsed"
+                            Click="SpeakButton_Click" />
+                    <TextBlock x:Name="StatusMetaText"
+                               Grid.Column="2"
+                               FontFamily="{StaticResource AppFontFamily}"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Visibility="Collapsed" />
+                </Grid>
             </StackPanel>
         </Border>
     </Grid>

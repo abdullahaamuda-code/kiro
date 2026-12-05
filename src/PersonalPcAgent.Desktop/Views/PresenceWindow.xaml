@@ -126,6 +126,53 @@
                 </StackPanel>
             </Border>
 
+            <!-- Click-to-Copy Link Popup (Shown when spoken output references URLs) -->
+            <Border x:Name="LinkPopupCard"
+                    MaxWidth="316"
+                    HorizontalAlignment="Right"
+                    Margin="0,0,2,8"
+                    Background="{DynamicResource WindowBackdropBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="12,10"
+                    Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="16" ShadowDepth="4" Opacity="0.48" />
+                </Border.Effect>
+                <StackPanel Background="Transparent">
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LinkPopupTitle"
+                                   Text="Link mentioned"
+                                   FontFamily="{StaticResource AppFontFamily}"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Content="&#xE711;"
+                                Style="{StaticResource IconButton}"
+                                Width="22"
+                                Height="22"
+                                FontSize="9.5"
+                                ToolTip="Dismiss"
+                                Click="DismissLinkPopup_Click" />
+                    </Grid>
+                    <StackPanel x:Name="LinkPopupItemsPanel" Background="Transparent" />
+                    <Button Content="Open chat to click ↗"
+                            Style="{StaticResource ModernButton}"
+                            HorizontalAlignment="Right"
+                            Padding="9,3"
+                            FontSize="10.5"
+                            Margin="0,6,0,0"
+                            Click="OpenChatFromLinkPopup_Click" />
+                </StackPanel>
+            </Border>
+
             <!-- Compact 2-3 Line Rolling Teleprompter / Activity Pill (Zero raw truncation mid-table) -->
             <Border x:Name="CaptionBubble"
                     MaxWidth="316"

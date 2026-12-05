@@ -72,6 +72,7 @@ public partial class App : Application
         _runtime = new AgentRuntime();
         _uiState = new UiStateStore(_runtime.Paths.RootDirectory);
         _uiState.Load();
+        _runtime.SpeakFullReplies = _uiState.SpeakFullReplies;
 
         var initialTheme = string.Equals(_uiState.Theme, "Light", StringComparison.OrdinalIgnoreCase)
             ? AppThemeMode.Light

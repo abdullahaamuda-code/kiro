@@ -17,6 +17,7 @@ public sealed class UiStateData
     public bool ShowFloatingCaptions { get; set; } = true;
     public bool ShowSpeechCaptions { get; set; } = false;
     public bool SpeakEnabled { get; set; } = true;
+    public bool SpeakFullReplies { get; set; } = false;
     public string? LastMonitorKey { get; set; }
     public double QuickPanelWidth { get; set; } = 460;
     public double QuickPanelHeight { get; set; } = 420;
@@ -79,6 +80,12 @@ public sealed class UiStateStore
     {
         get { lock (_sync) return _data.SpeakEnabled; }
         set { lock (_sync) _data.SpeakEnabled = value; }
+    }
+
+    public bool SpeakFullReplies
+    {
+        get { lock (_sync) return _data.SpeakFullReplies; }
+        set { lock (_sync) _data.SpeakFullReplies = value; }
     }
 
     public string? LastMonitorKey

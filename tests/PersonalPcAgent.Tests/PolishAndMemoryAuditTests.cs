@@ -174,6 +174,37 @@ public sealed class PolishAndMemoryAuditTests : IDisposable
         Assert.Equal(1, doc.RootElement.GetProperty("linkedMemories").GetArrayLength());
     }
 
+    [Fact]
+    public void FullSpeechAndLinkExtraction_ReadsTablesInFull_AndNeverRecitesRawUrls()
+    {
+        var markdown = """
+            ## iPhone vs Samsung
+
+            | Phone | Battery | Camera |
+            | :--- | :--- | :--- |
+            | iPhone 16 Pro | 3582 mAh | 48MP Triple |
+            | Galaxy S25 Ultra | 5000 mAh | 200MP Quad |
+
+            Check [GSMArena](https://www.gsmarena.com/compare) or https://www.apple.com/iphone for specs.
+            <spoken_summary>I compared iPhone vs Samsung — full details are in the chat.</spoken_summary>
+            """;
+
+        var links = AgentRuntime.ExtractLinksFromMarkdown(markdown);
+        Assert.Equal(2, links.Count);
+        Assert.Equal("GSMArena", links[0].Label);
+        Assert.Equal("https://www.gsmarena.com/compare", links[0].Url);
+        Assert.Equal("https://www.apple.com/iphone", links[1].Url);
+
+        AgentRuntime.ExtractVisualAndSpokenText(markdown, out var visual, out var fullSpoken, speakFull: true);
+        Assert.DoesNotContain("<spoken_summary>", visual);
+        Assert.Contains("3582 mAh", fullSpoken);
+        Assert.Contains("5000 mAh", fullSpoken);
+        Assert.Contains("200MP Quad", fullSpoken);
+        Assert.Contains("GSMArena", fullSpoken);
+        Assert.DoesNotContain("https://", fullSpoken);
+        Assert.Contains("popped up", fullSpoken, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static byte[] CreateSolidBgra(int width, int height, byte b, byte g, byte r)
     {
         var bytes = new byte[width * height * 4];

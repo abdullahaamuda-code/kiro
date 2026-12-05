@@ -42,6 +42,8 @@ public sealed record ProviderKeyTestResult(
     string Message,
     long ElapsedMs);
 
+public sealed record SpokenLinkItem(string Label, string Url);
+
 /// <summary>
 /// Decoupled agent runtime coordinating state transitions, fresh sessions, context assembly,
 /// replaceable providers and brokered execution.
@@ -117,8 +119,10 @@ public sealed partial class AgentRuntime
     public event EventHandler<TaskProgressUpdate>? TaskProgressChanged;
     public event EventHandler<ApprovalRequest>? ApprovalRequested;
     public event EventHandler<CaptureAttachmentPreview>? CapturePreviewCaptured;
+    public event EventHandler<IReadOnlyList<SpokenLinkItem>>? SpokenLinksDetected;
     public CaptureAttachmentPreview? LatestCapturePreview { get; private set; }
     public Func<bool>? CanPlaySpeechCheck { get; set; }
+    public bool SpeakFullReplies { get; set; }
     public bool IsFloatingInitiatedTurn { get; set; }
     public bool IsLiveCallActive { get; private set; }
     public string? LiveCallTargetLabel => _liveCallTargetLabel;
@@ -1116,7 +1120,7 @@ public sealed partial class AgentRuntime
                 replyText = $"No LLM configured yet (workspace: **{wsLabel}**).\n\n- Add an endpoint & key in **Settings > Keys**\n- Or type `search <query>` to search the web directly.";
             }
 
-            ExtractVisualAndSpokenText(replyText, out replyText, out var spokenSummary);
+            ExtractVisualAndSpokenText(replyText, out replyText, out var spokenSummary, SpeakFullReplies);
 
             string liveSummaryText;
             lock (_sessionSync)
@@ -1171,6 +1175,12 @@ public sealed partial class AgentRuntime
 
             if (shouldSpeak)
             {
+                var spokenLinks = ExtractLinksFromMarkdown(replyText);
+                if (spokenLinks.Count > 0)
+                {
+                    SpokenLinksDetected?.Invoke(this, spokenLinks);
+                }
+
                 if (TtsProvider is CartesiaTtsProvider cartesia)
                 {
                     StageStatusChanged?.Invoke(this, "Preparing voice...");
@@ -1807,13 +1817,24 @@ public sealed partial class AgentRuntime
 
         if (speakReply)
         {
-            basePrompt += "\n\n## Spoken Delivery Rule\nONLY append `<spoken_summary>1 to 3 conversational spoken sentences</spoken_summary>` at the end when your answer contains code blocks, tables, multiple URLs/links, or a long structured checklist/step list that sounds tedious read verbatim. For stories, jokes, casual explanations, or whenever the user asks you to read something aloud, do NOT add `<spoken_summary>` — write naturally so your voice reads it in full.";
+            if (SpeakFullReplies)
+            {
+                basePrompt += "\n\n## Spoken Delivery Rule\nThe user has Full Spoken Replies enabled: do NOT summarize or add `<spoken_summary>` tags. Write your complete response clearly and naturally so it can be read aloud in full. Never spell out raw `https://` URLs — refer to links by name instead (links are shown in a clickable/copyable popup and in chat).";
+            }
+            else
+            {
+                basePrompt += "\n\n## Spoken Delivery Rule\nONLY append `<spoken_summary>1 to 3 conversational spoken sentences</spoken_summary>` at the end when your answer contains code blocks, tables, multiple URLs/links, or a long structured checklist/step list that sounds tedious read verbatim. Never spell out raw `https://` URLs aloud. For stories, jokes, casual explanations, or whenever the user asks you to read something aloud, do NOT add `<spoken_summary>` — write naturally so your voice reads it in full.";
+            }
         }
 
         return basePrompt;
     }
 
-    public static void ExtractVisualAndSpokenText(string raw, out string visualMarkdown, out string spokenSummary)
+    public static void ExtractVisualAndSpokenText(
+        string raw,
+        out string visualMarkdown,
+        out string spokenSummary,
+        bool speakFull = false)
     {
         var input = raw ?? string.Empty;
         var match = System.Text.RegularExpressions.Regex.Match(
@@ -1823,14 +1844,22 @@ public sealed partial class AgentRuntime
 
         if (match.Success)
         {
-            spokenSummary = StripMarkdownForSpeech(match.Groups["summary"].Value).Trim();
+            var tagSpoken = StripMarkdownForSpeech(match.Groups["summary"].Value).Trim();
             visualMarkdown = (input[..match.Index] + input[(match.Index + match.Length)..]).Trim();
             if (string.IsNullOrWhiteSpace(visualMarkdown))
             {
-                visualMarkdown = spokenSummary;
+                visualMarkdown = tagSpoken;
             }
-            if (!string.IsNullOrWhiteSpace(spokenSummary))
+
+            if (speakFull)
             {
+                spokenSummary = BuildFullSpokenText(visualMarkdown);
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(tagSpoken))
+            {
+                spokenSummary = tagSpoken;
                 return;
             }
         }
@@ -1841,19 +1870,224 @@ public sealed partial class AgentRuntime
         {
             var trailing = input[(unclosedIdx + "<spoken_summary>".Length)..];
             visualMarkdown = input[..unclosedIdx].Trim();
-            spokenSummary = StripMarkdownForSpeech(trailing).Trim();
+            var tagSpoken = StripMarkdownForSpeech(trailing).Trim();
             if (string.IsNullOrWhiteSpace(visualMarkdown))
             {
-                visualMarkdown = spokenSummary;
+                visualMarkdown = tagSpoken;
             }
-            if (!string.IsNullOrWhiteSpace(spokenSummary))
+
+            if (speakFull)
             {
+                spokenSummary = BuildFullSpokenText(visualMarkdown);
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(tagSpoken))
+            {
+                spokenSummary = tagSpoken;
                 return;
             }
         }
 
         visualMarkdown = input.Trim();
-        spokenSummary = BuildConciseSpokenSummary(visualMarkdown);
+        spokenSummary = speakFull
+            ? BuildFullSpokenText(visualMarkdown)
+            : BuildConciseSpokenSummary(visualMarkdown);
+    }
+
+    public static IReadOnlyList<SpokenLinkItem> ExtractLinksFromMarkdown(string markdown)
+    {
+        if (string.IsNullOrWhiteSpace(markdown))
+        {
+            return [];
+        }
+
+        var results = new List<SpokenLinkItem>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // 1. Markdown links: [Label](https://...)
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+            markdown,
+            @"\[(?<label>[^\]]+)\]\((?<url>https?://[^\s\)]+)\)"))
+        {
+            var url = m.Groups["url"].Value.Trim().TrimEnd('.', ',', ';', ')', ']');
+            var label = m.Groups["label"].Value.Trim();
+            if (!string.IsNullOrWhiteSpace(url) && seen.Add(url))
+            {
+                results.Add(new SpokenLinkItem(string.IsNullOrWhiteSpace(label) ? url : label, url));
+                if (results.Count >= 5) return results;
+            }
+        }
+
+        // 2. Bare URLs
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+            markdown,
+            @"https?://[^\s\)\]\""'<>]+"))
+        {
+            var url = m.Value.Trim().TrimEnd('.', ',', ';', ':', '!', '?');
+            if (!string.IsNullOrWhiteSpace(url) && seen.Add(url))
+            {
+                var label = Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : url;
+                results.Add(new SpokenLinkItem(label, url));
+                if (results.Count >= 5) return results;
+            }
+        }
+
+        return results;
+    }
+
+    public static string BuildFullSpokenText(string markdown)
+    {
+        if (string.IsNullOrWhiteSpace(markdown))
+        {
+            return string.Empty;
+        }
+
+        var links = ExtractLinksFromMarkdown(markdown);
+        var text = System.Text.RegularExpressions.Regex.Replace(
+            markdown,
+            @"```[\s\S]*?```",
+            " I've put the code block in the chat. ",
+            System.Text.RegularExpressions.RegexOptions.Multiline);
+
+        text = ConvertTablesToSpokenLines(text);
+        text = StripMarkdownForSpeech(text, maxChars: 12_000);
+
+        if (links.Count > 0 && !text.Contains("link popup", StringComparison.OrdinalIgnoreCase))
+        {
+            var noun = links.Count == 1 ? "the link" : "the links";
+            text = $"{text.TrimEnd('.', ' ')} — I've popped up {noun} for you to copy, or you can open the chat to click it.";
+        }
+
+        return TrimAtCleanBoundary(text, 12_000);
+    }
+
+    private static string ConvertTablesToSpokenLines(string markdown)
+    {
+        var lines = markdown.Split('\n');
+        var sb = new StringBuilder(markdown.Length);
+        string[]? headers = null;
+
+        foreach (var rawLine in lines)
+        {
+            var line = rawLine.Trim();
+            if (line.StartsWith('|') && line.EndsWith('|'))
+            {
+                var cells = line.Trim('|')
+                    .Split('|')
+                    .Select(c => c.Trim())
+                    .ToArray();
+
+                // Skip separator row like | :--- | --- |
+                if (cells.Length > 0 && cells.All(c => System.Text.RegularExpressions.Regex.IsMatch(c, @"^:?-{2,}:?$")))
+                {
+                    continue;
+                }
+
+                if (headers is null)
+                {
+                    headers = cells;
+                    continue;
+                }
+
+                var parts = new List<string>();
+                for (var i = 0; i < cells.Length; i++)
+                {
+                    if (string.IsNullOrWhiteSpace(cells[i])) continue;
+                    if (i == 0)
+                    {
+                        parts.Add(cells[i]);
+                    }
+                    else if (i < headers.Length && !string.IsNullOrWhiteSpace(headers[i]))
+                    {
+                        parts.Add($"{headers[i]}: {cells[i]}");
+                    }
+                    else
+                    {
+                        parts.Add(cells[i]);
+                    }
+                }
+
+                if (parts.Count > 0)
+                {
+                    sb.AppendLine(string.Join(", ", parts) + ".");
+                }
+            }
+            else
+            {
+                headers = null;
+                sb.AppendLine(rawLine);
+            }
+        }
+
+        return sb.ToString();
+    }
+
+    public async Task SpeakTextAloudAsync(
+        string markdownOrText,
+        bool fullDetail = true,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(markdownOrText) || !TtsProvider.IsAvailable)
+        {
+            return;
+        }
+
+        var spoken = fullDetail
+            ? BuildFullSpokenText(markdownOrText)
+            : BuildConciseSpokenSummary(markdownOrText);
+        if (string.IsNullOrWhiteSpace(spoken))
+        {
+            return;
+        }
+
+        CartesiaTtsProvider.StopPlayback();
+        try { _liveSpeechCts?.Cancel(); } catch { }
+        _liveSpeechCts?.Dispose();
+        _liveSpeechCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var speechCt = _liveSpeechCts.Token;
+
+        var links = ExtractLinksFromMarkdown(markdownOrText);
+        if (links.Count > 0)
+        {
+            SpokenLinksDetected?.Invoke(this, links);
+        }
+
+        try
+        {
+            if (TtsProvider is CartesiaTtsProvider cartesia)
+            {
+                StageStatusChanged?.Invoke(this, "Preparing voice...");
+                var wavBytes = await cartesia.SynthesizeWavAsync(spoken, speechCt);
+                if (wavBytes.Length > 44 && !speechCt.IsCancellationRequested)
+                {
+                    StateMachine.TryTransition(AgentRuntimeState.Speaking, "Reading reply aloud.", out _);
+                    StageStatusChanged?.Invoke(this, "Speaking");
+                    await CartesiaTtsProvider.PlayWavInMemoryAsync(
+                        wavBytes,
+                        speechCt,
+                        (bands, progress) => AudioPlaybackFrame?.Invoke(this, (bands, progress)));
+                }
+            }
+            else
+            {
+                StateMachine.TryTransition(AgentRuntimeState.Speaking, "Reading reply aloud.", out _);
+                StageStatusChanged?.Invoke(this, "Speaking");
+                await TtsProvider.SpeakAsync(spoken, speechCt);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            CartesiaTtsProvider.StopPlayback();
+        }
+        finally
+        {
+            if (StateMachine.CurrentState == AgentRuntimeState.Speaking)
+            {
+                StateMachine.TryTransition(AgentRuntimeState.Idle, "Finished reading reply aloud.", out _);
+            }
+            StageStatusChanged?.Invoke(this, IsLiveCallActive ? "On call" : "Ready");
+        }
     }
 
     public static string BuildConciseSpokenSummary(string markdown)
@@ -1922,15 +2156,15 @@ public sealed partial class AgentRuntime
         return summary;
     }
 
-    private static string StripMarkdownForSpeech(string markdown)
+    private static string StripMarkdownForSpeech(string markdown, int maxChars = 6_000)
     {
         var text = System.Text.RegularExpressions.Regex.Replace(markdown, @"\[([^\]]+)\]\((https?://[^\)]+)\)", "$1");
-        text = System.Text.RegularExpressions.Regex.Replace(text, @"https?://\S+", "link");
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"https?://\S+", "the link");
         text = System.Text.RegularExpressions.Regex.Replace(text, @"^\s*#+\s*", "", System.Text.RegularExpressions.RegexOptions.Multiline);
         text = System.Text.RegularExpressions.Regex.Replace(text, @"^\s*[-*•\d+\.]+\s+", "", System.Text.RegularExpressions.RegexOptions.Multiline);
         text = text.Replace("**", "").Replace("`", "").Replace("_", " ");
         text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim();
-        return TrimAtCleanBoundary(text, maxChars: 6_000);
+        return TrimAtCleanBoundary(text, maxChars: maxChars);
     }
 
     private static string TrimAtCleanBoundary(string text, int maxChars)

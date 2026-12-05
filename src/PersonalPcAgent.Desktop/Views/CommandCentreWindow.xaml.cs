@@ -81,6 +81,7 @@ public partial class CommandCentreWindow : Window
         }
         FloatingCaptionsCheck.IsChecked = _uiState.ShowFloatingCaptions;
         SpeechCaptionsCheck.IsChecked = _uiState.ShowSpeechCaptions;
+        SpeakFullRepliesCheck.IsChecked = _uiState.SpeakFullReplies;
 
         switch (_uiState.GlowPreset?.ToLowerInvariant())
         {
@@ -1759,6 +1760,24 @@ public partial class CommandCentreWindow : Window
             _uiState.ShowSpeechCaptions
                 ? "Live speech transcript captions enabled while Kiro speaks."
                 : "Live speech transcript captions turned off.",
+            isError: false,
+            isWarning: false);
+    }
+
+    private void SpeakFullRepliesCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializingThemeUi)
+        {
+            return;
+        }
+
+        _uiState.SpeakFullReplies = SpeakFullRepliesCheck.IsChecked == true;
+        _uiState.Save();
+        _runtime.SpeakFullReplies = _uiState.SpeakFullReplies;
+        ShowBanner(
+            _uiState.SpeakFullReplies
+                ? "Full spoken replies enabled — Kiro will read complete answers aloud instead of summarizing."
+                : "Concise spoken summaries enabled — use the speaker icon on any reply to hear it in full.",
             isError: false,
             isWarning: false);
     }

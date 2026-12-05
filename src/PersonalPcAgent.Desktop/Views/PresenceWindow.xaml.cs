@@ -30,6 +30,7 @@ public partial class PresenceWindow : Window
 
     private readonly DispatcherTimer _hoverHideTimer;
     private readonly DispatcherTimer _captionHideTimer;
+    private readonly DispatcherTimer _linkHideTimer;
 
     private bool _isPointerDown;
     private bool _didDrag;
@@ -87,12 +88,20 @@ public partial class PresenceWindow : Window
             }
         };
 
+        _linkHideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+        _linkHideTimer.Tick += (_, _) =>
+        {
+            _linkHideTimer.Stop();
+            LinkPopupCard.Visibility = Visibility.Collapsed;
+        };
+
         _runtime.StateMachine.StateChanged += OnRuntimeStateChanged;
         _runtime.StageStatusChanged += OnStageStatusChanged;
         _runtime.TaskProgressChanged += OnTaskProgressChanged;
         _runtime.CapturePreviewCaptured += OnCapturePreviewCaptured;
         _runtime.UserTranscriptCaptured += OnUserTranscriptCaptured;
         _runtime.ReplyReadyForDisplay += OnReplyReadyForDisplay;
+        _runtime.SpokenLinksDetected += OnSpokenLinksDetected;
         _runtime.VoiceNoticeRaised += OnVoiceNoticeRaised;
         _runtime.AudioInputFrame += OnAudioInputFrame;
         _runtime.AudioPlaybackFrame += OnAudioPlaybackFrame;
@@ -379,6 +388,107 @@ public partial class PresenceWindow : Window
                 ShowFloatingBubbleText(stageText, highlightAll: true, showReadFullButton: false);
             }
         });
+    }
+
+    private void OnSpokenLinksDetected(object? sender, IReadOnlyList<SpokenLinkItem> links)
+    {
+        if (links is null || links.Count == 0)
+        {
+            return;
+        }
+
+        Dispatcher.InvokeAsync(() =>
+        {
+            _linkHideTimer.Stop();
+            LinkPopupTitle.Text = links.Count == 1 ? "Link mentioned" : $"{links.Count} links mentioned";
+            LinkPopupItemsPanel.Children.Clear();
+
+            foreach (var link in links.Take(4))
+            {
+                var row = new System.Windows.Controls.Border
+                {
+                    Background = (System.Windows.Media.Brush)FindResource("InputSurfaceBrush"),
+                    BorderBrush = (System.Windows.Media.Brush)FindResource("SubtleBorderBrush"),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(8),
+                    Padding = new Thickness(8, 6, 8, 6),
+                    Margin = new Thickness(0, 0, 0, 5)
+                };
+
+                var grid = new System.Windows.Controls.Grid();
+                grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = GridLength.Auto });
+
+                var textStack = new System.Windows.Controls.StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                textStack.Children.Add(new System.Windows.Controls.TextBlock
+                {
+                    Text = link.Label,
+                    FontFamily = (System.Windows.Media.FontFamily)FindResource("AppFontFamily"),
+                    FontSize = 11.5,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = (System.Windows.Media.Brush)FindResource("TextPrimaryBrush"),
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                });
+                textStack.Children.Add(new System.Windows.Controls.TextBlock
+                {
+                    Text = link.Url,
+                    FontFamily = (System.Windows.Media.FontFamily)FindResource("AppFontFamily"),
+                    FontSize = 10,
+                    Foreground = (System.Windows.Media.Brush)FindResource("TextMutedBrush"),
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                });
+
+                var copyBtn = new System.Windows.Controls.Button
+                {
+                    Content = "Copy",
+                    Style = (Style)FindResource("ModernButton"),
+                    Padding = new Thickness(8, 3, 8, 3),
+                    FontSize = 10.5,
+                    Margin = new Thickness(8, 0, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    ToolTip = "Copy link URL"
+                };
+                copyBtn.Click += (_, _) =>
+                {
+                    try
+                    {
+                        System.Windows.Clipboard.SetText(link.Url);
+                        copyBtn.Content = "Copied!";
+                        _linkHideTimer.Stop();
+                        _linkHideTimer.Start();
+                    }
+                    catch
+                    {
+                        // Ignore clipboard lock contention.
+                    }
+                };
+                System.Windows.Controls.Grid.SetColumn(copyBtn, 1);
+
+                grid.Children.Add(textStack);
+                grid.Children.Add(copyBtn);
+                row.Child = grid;
+                LinkPopupItemsPanel.Children.Add(row);
+            }
+
+            LinkPopupCard.Visibility = Visibility.Visible;
+            _linkHideTimer.Start();
+        });
+    }
+
+    private void DismissLinkPopup_Click(object sender, RoutedEventArgs e)
+    {
+        _linkHideTimer.Stop();
+        LinkPopupCard.Visibility = Visibility.Collapsed;
+    }
+
+    private async void OpenChatFromLinkPopup_Click(object sender, RoutedEventArgs e)
+    {
+        _linkHideTimer.Stop();
+        LinkPopupCard.Visibility = Visibility.Collapsed;
+        if (!_isQuickPanelOpen())
+        {
+            await _toggleQuickPanel();
+        }
     }
 
     private void OnReplyReadyForDisplay(object? sender, InteractionReply reply)
